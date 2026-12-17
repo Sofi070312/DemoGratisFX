@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GratisFX</title>
+<meta name="description" content="Señales gratis de oro, divisas, bolsa y crypto en Telegram con Valentina, tu asistente de trading.">
+<meta name="theme-color" content="#05090b">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GratisFX">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="GratisFX, señales gratis para operar lo que tú elijas">
+<meta property="og:description" content="Oro, divisas, bolsa y crypto. Empieza gratis y desbloquea más herramientas según el balance de tu cuenta.">
+<!-- AL MIGRAR a gratisfx.com: cambia gfx.astropips.com por gratisfx.com en las dos líneas de imagen -->
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://gfx.astropips.com/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://gfx.astropips.com/img/og-image.jpg">
+<style>
+:root{--ink:#05090b;--ink2:#0c1719;--line:#1d3a38;--g:#3be27a;--g2:#8dffb4;--paper:#eef3f2;--mute:#9db5b1;--mint:#27d3c3;
+--serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:hidden}
+body{background:radial-gradient(900px 420px at 85% -8%,rgba(59,226,122,.2),transparent 60%),var(--ink);color:var(--paper);font:16px/1.55 var(--sans);min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--serif);line-height:1.15;letter-spacing:-.01em}
+h1{font-size:clamp(2.1rem,6vw,3.6rem);max-width:13ch}
+h2{font-size:clamp(1.6rem,4vw,2.2rem)}
+h3{font-size:1.1rem}
+.g{color:var(--g)}
+.sub{color:var(--mute);margin-top:6px;max-width:60ch}
+.sec{padding:44px 0 4px}
+.view{padding:30px 0 40px}
+.view[hidden]{display:none}
+
+header{position:sticky;top:0;z-index:5;background:rgba(5,9,11,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.brand{font:700 1.4rem var(--serif);text-decoration:none}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.9rem;color:var(--mute);text-decoration:none}
+nav a[aria-current]{color:var(--paper);border-color:var(--mute)}
+nav a.login{border-color:var(--g);color:var(--g2);font-weight:700}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-block;padding:14px 24px;border-radius:8px;font:700 1rem var(--sans);text-decoration:none;border:2px solid var(--g);cursor:pointer;background:none;color:var(--paper);text-align:center}
+.btn.primary{background:linear-gradient(135deg,var(--g),var(--mint));color:#03140a;box-shadow:0 8px 24px rgba(59,226,122,.25)}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.ghost:hover{background:rgba(59,226,122,.12)}
+.btn[aria-disabled="true"]{opacity:.4;cursor:not-allowed;box-shadow:none}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:34px;align-items:center;padding-top:10px}
+.lead{color:var(--mute);font-size:1.1rem;margin-top:16px;max-width:46ch}
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:18px}
+.who{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--mute);font-size:.88rem}
+.who b{color:var(--paper)}
+.av{width:36px;height:36px;border-radius:50%;flex:none;background:linear-gradient(135deg,#2aa8e0,#1b78b8) center/cover}
+.bub{background:#0f2f2c;border-radius:4px 14px 14px 14px;padding:12px 14px;font-size:.95rem;line-height:1.7;transition:opacity .25s}
+.bub b{color:var(--g2)}
+.cap{font-size:.78rem;color:var(--mute);margin-top:10px}
+
+.grid{display:grid;gap:14px;margin-top:22px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.mk .ic{font-size:1.5rem}
+.mk h3{margin-top:8px}
+.mk p{color:var(--mute);font-size:.88rem}
+.lv{text-align:center;border-top:3px solid var(--g)}
+.lv .ic{font-size:1.6rem}
+.lv p{color:var(--mute);font-size:.9rem;margin-top:2px}
+.lv b{display:block;color:var(--g);font-size:.92rem;margin-top:10px}
+.tr h3{margin:8px 0 4px}
+.tr p{color:var(--mute);font-size:.92rem}
+
+.simple{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start;margin-top:22px}
+.steps{border-left:2px solid var(--line);margin:22px 0 0 14px}
+.simple .steps{margin-top:0}
+.step{position:relative;padding:0 0 26px 32px}
+.step:last-child{padding-bottom:0}
+.step .n{position:absolute;left:-17px;top:0;width:32px;height:32px;border-radius:50%;background:var(--ink);border:2px solid var(--g);color:var(--g2);font:700 1rem var(--serif);display:grid;place-items:center}
+.step.done .n{background:var(--g);color:#03140a}
+.step h3{font-size:1.15rem;display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.step p{color:var(--mute);max-width:56ch;margin-top:2px}
+.chat{display:grid;gap:10px}
+.chat .bub{border-radius:14px}
+.chat .me{background:var(--g);color:#03140a;justify-self:end}
+
+.cta{margin-top:44px;border:1px solid var(--g);border-radius:16px;padding:36px 20px;text-align:center;background:linear-gradient(135deg,rgba(59,226,122,.14),var(--ink2) 70%)}
+.cta .btns{justify-content:center}
+.cta p{color:var(--mute);margin-top:6px}
+.more{display:inline-block;margin-top:14px;color:var(--g2);font-weight:600}
+
+.tier{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:8px 18px;padding:18px 20px;background:var(--ink2)}
+.tier+.tier{border-top:1px solid var(--line)}
+.tiers{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:22px}
+.tier .dep{color:var(--g2);font-size:.92rem}
+.tier p{color:var(--mute);font-size:.95rem}
+.tier small{display:block;color:var(--paper);font-size:.8rem;margin-bottom:2px}
+.box{border:1px solid var(--line);background:var(--ink2);border-radius:12px;padding:20px;margin:22px 0 26px;max-width:760px}
+.box ul{margin:10px 0 10px 18px;color:var(--mute)}
+.box p{color:var(--mute)}
+details{border-bottom:1px solid var(--line);padding:15px 0;max-width:760px}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--g2);font-size:1.3rem;line-height:1}
+details[open] summary::after{content:"\2212"}
+details p{color:var(--mute);margin-top:10px;max-width:62ch}
+
+.check{display:flex;gap:10px;align-items:flex-start;margin:14px 0 2px;cursor:pointer;max-width:56ch}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--g);flex:none}
+.hint{font-size:.88rem;color:var(--mute);margin-top:10px}
+.vlink{display:inline-flex;align-items:center;gap:6px;font:600 .74rem var(--sans);color:var(--g2);background:rgba(59,226,122,.1);border:1px solid var(--line);border-radius:999px;padding:4px 11px;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:grid;place-items:center;z-index:50;padding:16px}
+.modal[hidden]{display:none}
+.mbox{position:relative;width:min(720px,100%)}
+.mbox video,.mbox iframe{width:100%;max-height:78vh;border:0;border-radius:10px;background:#000;display:block}
+.mclose{position:absolute;right:0;top:-42px;background:none;border:1px solid var(--line);color:var(--paper);width:34px;height:34px;border-radius:50%;font-size:1.3rem;cursor:pointer}
+
+footer{border-top:1px solid var(--line);padding:26px 0 32px;color:var(--mute);font-size:.82rem}
+.foot{display:flex;align-items:flex-end;justify-content:space-between;gap:28px}
+.ft{flex:1;min-width:0}
+.flogo{width:260px;max-width:38%;height:auto;flex:none}
+footer p{max-width:90ch;margin-bottom:8px}
+footer a{color:var(--paper)}
+
+@media (max-width:640px){.foot{flex-direction:column;align-items:stretch}.flogo{align-self:flex-end;width:200px;max-width:70%}}
+@media (max-width:820px){.hero,.simple{grid-template-columns:minmax(0,1fr)}.tier{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){body{font-size:15px}.wrap{padding:0 16px}.btn{width:100%}.view{padding-top:22px}nav a{padding:7px 11px;font-size:.85rem}}
+@media (prefers-reduced-motion:reduce){.bub{transition:none}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <a class="brand" href="#inicio">Gratis<span class="g">FX</span></a>
+  <nav aria-label="Secciones">
+    <a href="#inicio" data-v="inicio">Inicio</a>
+    <a href="#herramientas" data-v="herramientas">Herramientas</a>
+    <a href="#pasos" data-v="pasos">Registro</a>
+    <a href="#info" data-v="info">Info</a>
+    <a class="login" data-link="dashboard">Iniciar sesión</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+
+<!-- INICIO -->
+<section class="view" id="v-inicio">
+  <div class="hero">
+    <div>
+      <h1>Señales <span class="g">GRATIS</span> para operar lo que tú elijas</h1>
+      <p class="lead">Oro, divisas, bolsa y crypto. Empieza gratis y desbloquea más herramientas según el balance de tu cuenta.</p>
+      <div class="btns">
+        <a class="btn primary" href="#pasos">Quiero mi acceso GRATIS</a>
+        <a class="btn ghost" href="#herramientas">Ver herramientas</a>
+      </div>
+    </div>
+    <div class="card" aria-hidden="true">
+      <div class="who"><span class="av" data-av></span><span><b>Valentina</b> · Canal de señales GratisFX</span></div>
+      <div class="bub"><b>Señal nueva</b><br>Activo: <b id="sa">XAUUSD</b><br>Operación: <b id="sd">Compra</b><br>Entrada: zona indicada<br>Stop loss: nivel indicado</div>
+      <p class="cap">Formato de ejemplo, sin valores reales.</p>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Tú eliges qué operar</h2>
+    <p class="sub">Un solo canal, cuatro mercados.</p>
+    <div class="grid g4">
+      <div class="card mk"><span class="ic">🥇</span><h3>Oro</h3><p>XAUUSD</p></div>
+      <div class="card mk"><span class="ic">💱</span><h3>Divisas</h3><p>EURUSD · GBPUSD · USDJPY</p></div>
+      <div class="card mk"><span class="ic">📊</span><h3>Bolsa</h3><p>NAS100 · US30</p></div>
+      <div class="card mk"><span class="ic">₿</span><h3>Crypto</h3><p>BTCUSD · ETHUSD</p></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Así de simple, con Valentina</h2>
+    <p class="sub">Tres pasos y estás dentro.</p>
+    <div class="simple">
+      <div class="steps">
+        <div class="step"><span class="n">1</span><h3>Crea tu cuenta</h3><p>En el broker aliado, con nuestro enlace.</p></div>
+        <div class="step"><span class="n">2</span><h3>Fondea tu cuenta</h3><p>Ese saldo queda en tu cuenta, no es un pago a nosotros.</p></div>
+        <div class="step"><span class="n">3</span><h3>Entra a tu dashboard</h3><p>Valida tu cuenta, crea tu PIN y activa tus señales.</p></div>
+      </div>
+      <div class="card chat" aria-hidden="true">
+        <div class="who"><span class="av" data-av></span><span><b>Valentina</b> · en línea</span></div>
+        <div class="bub">Cuenta validada ✅ Aquí tienes tu acceso al canal.</div>
+        <div class="bub">Tu nivel actual: 1. Con $200 desbloqueas la web app y la calculadora de lotaje.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Empieza gratis y sube de nivel</h2>
+    <p class="sub">Más balance en tu cuenta, más herramientas.</p>
+    <div class="grid g5">
+      <div class="card lv"><span class="ic">✈️</span><h3>Nivel 1</h3><p>Señales en Telegram</p><b>Desde $50</b></div>
+      <div class="card lv"><span class="ic">📱</span><h3>Nivel 2</h3><p>Web app y lotaje</p><b>Desde $200</b></div>
+      <div class="card lv"><span class="ic">📡</span><h3>Nivel 3</h3><p>4 scanners, uno por hito</p><b>$300 a $600</b></div>
+      <div class="card lv"><span class="ic">👆</span><h3>Nivel 4</h3><p>Tap to trade</p><b>Desde $800</b></div>
+      <div class="card lv"><span class="ic">🤖</span><h3>Nivel 5</h3><p>Automáticos</p><b>Desde $1.000</b></div>
+    </div>
+    <div class="btns"><a class="btn ghost" href="#herramientas">Ver detalle de cada nivel</a></div>
+  </div>
+
+  <div class="sec">
+    <h2>Transparencia ante todo</h2>
+    <p class="sub">Lo que debes saber antes de empezar.</p>
+    <div class="grid g4">
+      <div class="card tr"><span>🛡️</span><h3>Broker regulado</h3><p>OneRoyal opera con entidades reguladas por CySEC y ASIC.</p></div>
+      <div class="card tr"><span>💼</span><h3>Tu dinero es tuyo</h3><p>El saldo queda en tu cuenta de trading. No pagas membresía por el canal.</p></div>
+      <div class="card tr"><span>🔄</span><h3>Tu nivel sigue tu saldo</h3><p>Usamos el saldo actual de tu cuenta. Si baja, algunas herramientas se bloquean, con aviso previo.</p></div>
+      <div class="card tr"><span>⚠️</span><h3>Riesgo real</h3><p>Operar conlleva riesgo y puedes perder tu capital. Las señales no garantizan resultados.</p></div>
+    </div>
+    <a class="more" href="#info">Más sobre el broker y preguntas frecuentes</a>
+  </div>
+
+  <div class="cta">
+    <h2>Tu acceso gratis te espera</h2>
+    <p>Crea tu cuenta, vincúlala y empieza a recibir señales hoy.</p>
+    <div class="btns"><a class="btn primary" href="#pasos">Quiero mi acceso GRATIS</a></div>
+    <p class="cap">Síguenos: <a data-link="instagram" target="_blank" rel="noopener">Instagram</a> · <a data-link="tiktok" target="_blank" rel="noopener">TikTok</a> · <a data-link="youtube" target="_blank" rel="noopener">YouTube</a></p>
+  </div>
+</section>
+
+<!-- PASOS -->
+<section class="view" id="v-pasos" hidden>
+  <h2>Tu acceso GRATIS en 3 pasos</h2>
+  <p class="sub">Sigue el orden. Al final entras a tu dashboard, donde validamos tu cuenta y activamos tu acceso.</p>
+  <div class="steps">
+    <div class="step" id="s1"><span class="n">1</span>
+      <h3>Crea tu cuenta</h3>
+      <p>Regístrate en el broker con nuestro enlace. Si ya tienes una cuenta, pasa directo al paso 2.</p>
+      <div class="btns"><a class="btn primary" id="b1" data-link="broker" target="_blank" rel="noopener">Crear mi cuenta</a></div>
+    </div>
+    <div class="step" id="s2"><span class="n">2</span>
+      <h3>Fondea tu cuenta</h3>
+      <p>Carga saldo en tu cuenta de trading. Ese saldo queda en tu cuenta, no es un pago a nosotros. Tu saldo define qué herramientas se desbloquean.</p>
+      <label class="check"><input type="checkbox" id="ok"><span>Ya creé mi cuenta y cargué saldo.</span></label>
+    </div>
+    <div class="step" id="s3"><span class="n">3</span>
+      <h3>Entra a tu dashboard</h3>
+      <p>Escribe el correo y el número de tu cuenta del broker. Validamos tu cuenta, aceptas los términos y creas un PIN de 6 dígitos para volver a entrar.</p>
+      <div class="btns"><a class="btn primary" id="go" data-link="dashboard" aria-disabled="true">Ir a mi dashboard</a></div>
+      <p class="hint" id="hint">Marca la casilla del paso 2 para activar este botón.</p>
+      <p class="hint">¿Ya tienes tu PIN? <a data-link="dashboard" class="g">Iniciar sesión</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- HERRAMIENTAS -->
+<section class="view" id="v-herramientas" hidden>
+  <h2>Desbloquea más herramientas</h2>
+  <p class="sub">Las señales son GRATIS para todos. Con más saldo en tu cuenta sumas herramientas y educación.</p>
+  <div class="tiers">
+    <div class="tier"><div><h3>Nivel 1</h3><div class="dep">Desde $50</div></div><p><small>Herramienta</small>Canal de Telegram con señales de oro, divisas, bolsa y crypto.</p><p><small>Educación</small>Tutorial de inicio.</p></div>
+    <div class="tier"><div><h3>Nivel 2</h3><div class="dep">Desde $200</div></div><p><small>Herramienta</small>Web app de señales: preferencias y calculadora de lotaje.</p><p><small>Educación</small>Módulo 1, Forex Básico.</p></div>
+    <div class="tier"><div><h3>Nivel 3</h3><div class="dep">$300 · $400 · $500 · $600</div></div><p><small>Herramienta</small>Scanners de oro, forex, crypto y bursátil, uno por cada saldo.</p><p><small>Educación</small>Módulos 2, 3, 4 y 5.</p></div>
+    <div class="tier"><div><h3>Nivel 4</h3><div class="dep">Desde $800</div></div><p><small>Herramienta</small>Tap to trade.</p><p><small>Educación</small>Módulos 6 y 7.</p></div>
+    <div class="tier"><div><h3>Nivel 5</h3><div class="dep">Desde $1.000</div></div><p><small>Herramienta</small>Automáticos: GoldMoney, robot para oro, 100% manos libres.</p><p><small>Educación</small>Módulo 8.</p></div>
+  </div>
+  <div class="box">
+    <h3>Cómo funcionan los niveles</h3>
+    <ul>
+      <li>Se usa el saldo actual de tu cuenta, no el máximo que alcanzaste.</li>
+      <li>Si tu saldo baja de $200, la web app se bloquea.</li>
+      <li>Si baja de $50, sales del canal de Telegram. Antes te avisamos y te damos un plazo.</li>
+    </ul>
+  </div>
+  <div class="btns"><a class="btn primary" href="#pasos">Quiero mi acceso GRATIS</a></div>
+</section>
+
+<!-- INFO -->
+<section class="view" id="v-info" hidden>
+  <h2>Cómo registrarte</h2>
+  <div class="box">
+    <p>Son tres pasos: crea tu cuenta en el broker con nuestro enlace, fondéala y entra a tu dashboard con el correo y el número de tu cuenta. Allí aceptas los términos y creas tu PIN de 6 dígitos.</p>
+    <div class="btns"><a class="btn primary" href="#pasos">Ver los pasos</a></div>
+  </div>
+  <h2>Sobre el broker aliado</h2>
+  <div class="box">
+    <p><b style="color:var(--paper)">OneRoyal</b>, fundado en 2006. Opera a través de entidades autorizadas en distintas jurisdicciones:</p>
+    <ul>
+      <li>Royal Financial Trading (Cy) Ltd, regulada por CySEC (Chipre), licencia 312/16.</li>
+      <li>Royal Financial Trading Pty Ltd, regulada por ASIC (Australia), licencia 420268.</li>
+      <li>Royal CM Limited, regulada por VFSC (Vanuatu), licencia 700284.</li>
+    </ul>
+    <p>La entidad que atiende tu cuenta y la protección que aplica dependen de tu país de residencia. Confírmalo con el broker al abrir tu cuenta.</p>
+  </div>
+  <h2>Preguntas frecuentes</h2>
+  <details><summary>¿El acceso a las señales es gratis?</summary><p>Sí. No pagas membresía por el canal. Solo necesitas tu propia cuenta de trading con saldo, que es donde operas.</p></details>
+  <details><summary>¿Qué pasa si ya tengo cuenta en este broker?</summary><p>Pasa directo al paso 2. En el dashboard escribes tus datos; si tu cuenta aún no está vinculada a nuestro perfil, te enviamos las indicaciones y un documento para trasladarla.</p></details>
+  <details><summary>¿Cómo entro la próxima vez?</summary><p>Con el correo y el número de tu cuenta del broker, más el PIN de 6 dígitos que creaste. Puedes cerrar la sesión en otros dispositivos cuando quieras.</p></details>
+  <details><summary>¿Qué pasa si mi saldo baja?</summary><p>Tu nivel sigue el saldo actual de tu cuenta. Bajo $200 se bloquea la web app; bajo $50 sales del canal de Telegram, siempre con aviso y plazo previos.</p></details>
+  <details><summary>Mi cuenta no aparece al validarla, ¿qué hago?</summary><p>El dashboard te lo indica. Revisa que el correo y el número de cuenta sean los del broker y vuelve a intentarlo más tarde.</p></details>
+  <details><summary>¿Puedo perder dinero?</summary><p>Sí. Operar en mercados financieros conlleva un alto riesgo y puedes perder parte o todo tu capital. Las señales no garantizan resultados.</p></details>
+</section>
+
+</main>
+
+<footer><div class="wrap foot">
+  <div class="ft">
+    <p><b>Advertencia de riesgo.</b> Operar con CFDs, forex, oro y crypto conlleva un alto nivel de riesgo y puede no ser adecuado para todos. Puedes perder parte o todo tu capital. Los resultados pasados no garantizan resultados futuros.</p>
+    <p>Las señales son informativas y no constituyen asesoría financiera. Tú decides si operas, bajo tu responsabilidad. Verifica que el servicio esté disponible en tu país.</p>
+    <p><b>Síguenos:</b> <a data-link="instagram" target="_blank" rel="noopener">Instagram</a> | <a data-link="tiktok" target="_blank" rel="noopener">TikTok</a> | <a data-link="youtube" target="_blank" rel="noopener">YouTube</a></p>
+    <p><a data-link="terms" target="_blank" rel="noopener">Términos</a> | <a data-link="privacy" target="_blank" rel="noopener">Privacidad</a> | GratisFX</p>
+  </div>
+  <img class="flogo" src="img/logo.png" alt="GratisFX: trading, educación y tecnología" width="640" height="257" loading="lazy">
+</div></footer>
+
+<div id="vmodal" class="modal" hidden role="dialog" aria-modal="true"><div class="mbox"><button type="button" class="mclose" aria-label="Cerrar">&times;</button><div id="vbox"></div></div></div>
+
+<script>
+/* ===== CONFIGURACIÓN: edita aquí ===== */
+var CONFIG = {
+  links: {
+    broker:    "https://vc.cabinet.oneroyal.com/links/go/17180",
+    dashboard: "https://app.gratisfx.com/dashboard",  /* AJUSTAR: dirección real del dashboard */
+    terms:     "#",
+    privacy:   "#",
+    instagram: "https://www.instagram.com/gratisfx.vip",
+    tiktok:    "https://www.tiktok.com/@gratisfx.vip",
+    youtube:   "https://www.youtube.com/@GratisFXOficial"
+  },
+  videos: { s1: "paso1.mp4", s2: "paso2.mp4", s3: "" }  /* URL mp4 o de incrustación; vacío = sin video */
+};
+/* Foto de Valentina (archivo en img/valentina.jpg) */
+var AV = "img/valentina.jpg";
+/* ===================================== */
+
+document.querySelectorAll("[data-link]").forEach(function(a){ a.href = CONFIG.links[a.getAttribute("data-link")] || "#"; });
+if (AV) document.querySelectorAll("[data-av]").forEach(function(e){ e.style.backgroundImage = "url(" + AV + ")"; });
+
+/* Vistas por dirección: #inicio, #pasos, #herramientas, #info */
+var VIEWS = ["inicio","pasos","herramientas","info"];
+function route(){
+  var h = (location.hash || "#inicio").slice(1);
+  if (VIEWS.indexOf(h) < 0) h = "inicio";
+  VIEWS.forEach(function(v){ document.getElementById("v-" + v).hidden = (v !== h); });
+  document.querySelectorAll("nav a[data-v]").forEach(function(a){
+    if (a.dataset.v === h) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current");
+  });
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", route);
+route();
+
+/* Señal de ejemplo rotativa */
+var SIGS=[["XAUUSD","Compra"],["EURUSD","Venta"],["USDJPY","Compra"],["BTCUSD","Compra"],["GBPUSD","Venta"],["NAS100","Compra"],["ETHUSD","Venta"],["US30","Compra"]], si=0;
+var sa=document.getElementById("sa"), sd=document.getElementById("sd"), bub=document.querySelector(".bub");
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  setInterval(function(){
+    bub.style.opacity = 0;
+    setTimeout(function(){ si = (si + 1) % SIGS.length; sa.textContent = SIGS[si][0]; sd.textContent = SIGS[si][1]; bub.style.opacity = 1; }, 260);
+  }, 2800);
+}
+
+/* Paso 3 se activa al marcar el paso 2 */
+var ok = document.getElementById("ok"), go = document.getElementById("go"), hint = document.getElementById("hint");
+document.getElementById("b1").addEventListener("click", function(){ document.getElementById("s1").classList.add("done"); });
+ok.addEventListener("change", function(){
+  go.setAttribute("aria-disabled", ok.checked ? "false" : "true");
+  document.getElementById("s2").classList.toggle("done", ok.checked);
+  hint.textContent = ok.checked ? "Listo. Entra a tu dashboard." : "Marca la casilla del paso 2 para activar este botón.";
+});
+go.addEventListener("click", function(e){ if (go.getAttribute("aria-disabled") === "true") e.preventDefault(); });
+
+/* Videos por paso: botón junto al título que abre un reproductor */
+var vmodal = document.getElementById("vmodal"), vbox = document.getElementById("vbox");
+function closeVideo(){ vbox.innerHTML = ""; vmodal.hidden = true; }
+function openVideo(url){
+  vbox.innerHTML = /\.mp4($|\?)/i.test(url) ? "<video src='" + url + "' controls playsinline></video>" : "<iframe src='" + url + "' title='Video' allow='autoplay; encrypted-media; picture-in-picture' allowfullscreen style='aspect-ratio:16/9'></iframe>";
+  vmodal.hidden = false;
+  var v = vbox.querySelector("video"); if (v) { var p = v.play(); if (p && p.catch) p.catch(function(){}); }
+}
+vmodal.addEventListener("click", function(e){ if (e.target === vmodal || e.target.classList.contains("mclose")) closeVideo(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeVideo(); });
+["s1","s2","s3"].forEach(function(k){
+  var url = CONFIG.videos[k]; if (!url) return;
+  var b = document.createElement("button"); b.type = "button"; b.className = "vlink"; b.textContent = "▶ Video tutorial";
+  b.addEventListener("click", function(){ openVideo(url); });
+  document.querySelector("#" + k + " h3").appendChild(b);
+});
+</script>
+</body>
+</html>
