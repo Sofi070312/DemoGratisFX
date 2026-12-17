@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi dashboard · GratisFX</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05090b">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--ink:#05090b;--ink2:#0c1719;--line:#1d3a38;--g:#3be27a;--g2:#8dffb4;--paper:#eef3f2;--mute:#9db5b1;--mint:#27d3c3;--bad:#ff9d9d;
+--serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+html,body{max-width:100%;overflow-x:hidden}
+body{background:radial-gradient(900px 420px at 85% -8%,rgba(59,226,122,.16),transparent 60%),var(--ink);color:var(--paper);font:16px/1.55 var(--sans);min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--serif);line-height:1.15}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);overflow-wrap:anywhere}
+h2{font-size:1.25rem}
+.sub{color:var(--mute);margin-top:4px}
+.g{color:var(--g)}
+main{padding:26px 0 50px}
+section{margin-top:22px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--g2);outline-offset:2px}
+
+header{position:sticky;top:0;z-index:5;background:rgba(5,9,11,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+.brand{font:700 1.4rem var(--serif);text-decoration:none}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav a{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:.9rem;color:var(--mute);text-decoration:none}
+nav a.me{background:var(--g);border-color:var(--g);color:#03140a;font-weight:700}
+
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.st{border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;font-size:.9rem;background:var(--ink2)}
+.st.on{border-color:var(--g);color:var(--g2)}
+.card{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:22px}
+.demo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;color:var(--mute);font-size:.86rem;margin-bottom:22px}
+.demo button.x{margin-left:auto;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;font:inherit}
+.pill{background:var(--ink);border:1px solid var(--line);color:var(--paper);border-radius:999px;padding:6px 13px;font:600 .85rem var(--sans);cursor:pointer}
+.pill[aria-pressed="true"]{border-color:var(--g);color:var(--g2)}
+
+.tabs{display:flex;gap:8px;margin:16px 0}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f .full{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+input[type=text],input[type=email],input[type=password]{width:100%;background:#030708;border:1px solid var(--line);border-radius:10px;color:var(--paper);padding:13px 14px;font:inherit}
+input::placeholder{color:#5f7b77}
+.pin{letter-spacing:.5em;font-size:1.2rem;text-align:center}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:16px;cursor:pointer;font-size:.93rem}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--g);flex:none}
+.chk .lk{color:var(--g2);text-decoration:underline;background:none;border:0;font:inherit;cursor:pointer;padding:0}
+.err{color:var(--bad);font-size:.9rem;min-height:1.4em;margin-top:10px}
+.btn{display:inline-block;padding:13px 22px;border-radius:8px;font:700 1rem var(--sans);border:2px solid var(--g);cursor:pointer;background:none;color:var(--paper);margin-top:14px}
+.btn.primary{background:linear-gradient(135deg,var(--g),var(--mint));color:#03140a}
+.btn.ghost:hover{background:rgba(59,226,122,.12)}
+.btn:disabled{opacity:.5;cursor:wait}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.kv{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:10px;color:var(--mute)}
+.kv b{color:var(--paper)}
+.big{font:700 2rem var(--serif);color:var(--g2)}
+
+.cap{display:flex;justify-content:space-between;gap:10px;font-size:.9rem}
+.bar{position:relative;height:8px;background:#1a3533;border-radius:99px;margin:16px 8px 6px}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--g),var(--mint));border-radius:99px;transition:width .5s}
+.bar b{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid #2b4d4a;transform:translate(-50%,-50%)}
+.bar b.on{background:var(--g);border-color:var(--g)}
+
+ol.steps{list-style:none;padding:0;margin-top:10px}
+ol.steps li{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+ol.steps li:first-child{border-top:0}
+.ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:.8rem;color:#03140a}
+li.d .ck{background:var(--g);border-color:var(--g)}
+ol.steps em{margin-left:auto;font-style:normal;color:var(--mute);font-size:.86rem;white-space:nowrap}
+ol.steps em a{color:var(--g2);font-weight:700}
+
+.lvls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.lc{background:var(--ink2);border:1px dashed var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:6px}
+.lc.on{border:1px solid var(--g)}
+.lc .ic{font-size:1.7rem}
+.lc .tg{color:var(--g);font-size:.76rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.lc p{color:var(--mute);font-size:.93rem}
+.lc ul{list-style:none;padding:0;color:var(--mute);font-size:.93rem}
+.lc li::before{content:"• "}
+.lc .mod{color:var(--g2);font-weight:700;font-size:.9rem;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{border:1px solid var(--g);border-radius:999px;padding:3px 11px;font-size:.82rem}
+.lk2{margin-top:auto;padding-top:12px;border-top:1px dashed var(--line);font-size:.9rem}
+.lk2 .r{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lk2 small{color:var(--mute)}
+.mini{height:5px;background:#1a3533;border-radius:99px;margin-top:8px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--g)}
+.lc .btn{margin-top:8px;padding:9px 16px;font-size:.9rem;text-align:center;text-decoration:none}
+.note{color:var(--mute);font-size:.82rem;margin-top:22px;max-width:70ch}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.82);display:grid;place-items:center;z-index:50;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--ink2);border:1px solid var(--line);border-radius:14px;width:min(640px,100%);max-height:86vh;display:flex;flex-direction:column}
+.mbox header{position:static;background:none;border:0;padding:20px 22px 8px}
+.mbox .body{overflow:auto;padding:0 22px;color:var(--mute);font-size:.93rem}
+.mbox h3{font-size:1rem;color:var(--paper);margin:14px 0 2px}
+.mbox .foot{padding:14px 22px 20px;border-top:1px solid var(--line);margin-top:12px}
+.mbox .foot .btn{margin-top:0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--g);color:#03140a;font-weight:700;padding:10px 18px;border-radius:999px;z-index:60;max-width:90vw;text-align:center}
+#toast[hidden]{display:none}
+
+@media (max-width:700px){.lvls,.f{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){body{font-size:15px}.wrap{padding:0 16px}.card{padding:18px}.btn.primary,.btns .btn{width:100%}nav a{padding:7px 11px;font-size:.85rem}}
+@media (prefers-reduced-motion:reduce){.bar .fill{transition:none}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <a class="brand" data-link="landing">Gratis<span class="g">FX</span></a>
+  <nav aria-label="Secciones">
+    <a data-link="landing">Inicio</a>
+    <a data-link="landing" data-hash="#herramientas">Herramientas</a>
+    <a data-link="landing" data-hash="#pasos">Registro</a>
+    <a class="me" aria-current="page">Mi dashboard</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <div class="demo" id="demo"><span>Modo demo · Saldo de prueba:</span><span id="chips"></span><button type="button" class="x" id="reset">Reiniciar demo</button></div>
+
+  <div class="row">
+    <div><h1 id="hi">Tu dashboard</h1><p class="sub" id="sub"></p></div>
+    <span class="st" id="st">Sin desbloqueos</span>
+  </div>
+
+  <section class="card" id="acct" aria-live="polite">
+    <div id="gate">
+      <h2>Vincula tu cuenta de trading</h2>
+      <p class="sub">Debe estar abierta con OneRoyal, con nuestro enlace.</p>
+      <div class="tabs"><button type="button" class="pill" data-t="first">Primera vez</button><button type="button" class="pill" data-t="login">Ya tengo PIN</button></div>
+
+      <div id="p-first">
+        <div class="f">
+          <div><label for="e1">Correo de tu cuenta del broker</label><input id="e1" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com"></div>
+          <div><label for="a1">Número de cuenta (login)</label><input id="a1" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 12345678"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="tc"><span>He leído y acepto este deslinde y los <button type="button" class="lk" data-doc>Términos y Condiciones</button>.</span></label>
+        <p class="err" id="r1" role="alert"></p>
+        <button type="button" class="btn primary" id="b-val">Validar mi cuenta</button>
+      </div>
+
+      <div id="p-login" hidden>
+        <div class="f">
+          <div><label for="e2">Correo de tu cuenta del broker</label><input id="e2" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com"></div>
+          <div><label for="a2">Número de cuenta (login)</label><input id="a2" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 12345678"></div>
+          <div class="full"><label for="q0">Tu PIN de 6 dígitos</label><input id="q0" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="••••••"></div>
+        </div>
+        <p class="err" id="r2" role="alert"></p>
+        <button type="button" class="btn primary" id="b-in">Entrar</button>
+      </div>
+    </div>
+
+    <div id="p-pin" hidden>
+      <h2>Cuenta validada ✓ <span class="g" id="mask"></span></h2>
+      <p class="sub">Crea un PIN de 6 dígitos. Con él entrarás la próxima vez, junto con tu correo y tu número de cuenta.</p>
+      <div class="f">
+        <div><label for="q1">Nuevo PIN</label><input id="q1" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="••••••"></div>
+        <div><label for="q2">Repite el PIN</label><input id="q2" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="••••••"></div>
+      </div>
+      <p class="err" id="r3" role="alert"></p>
+      <button type="button" class="btn primary" id="b-pin">Guardar PIN y entrar</button>
+    </div>
+
+    <div id="p-in" hidden>
+      <h2>Cuenta vinculada ✓</h2>
+      <div class="kv"><span>OneRoyal · <b id="acm"></b></span><span>Saldo <b id="bal2"></b> <small id="when"></small></span></div>
+      <div class="btns">
+        <button type="button" class="btn ghost" id="b-out">Cerrar sesión</button>
+        <button type="button" class="btn ghost" id="b-all">Cerrar sesión en otros dispositivos</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="cap"><b id="cap">Tu capital: $0</b><span class="sub" style="margin:0">Meta: $1.000</span></div>
+    <div class="bar" id="bar" role="img" aria-label="Progreso de capital"></div>
+  </section>
+
+  <section class="card">
+    <h2>Tus primeros pasos <span class="sub" id="cnt"></span></h2>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <section>
+    <h2>Tus niveles</h2>
+    <p class="sub">Más balance en tu cuenta, más herramientas y educación.</p>
+    <div class="lvls" id="lvls"></div>
+  </section>
+
+  <p class="note">Tu nivel sigue el saldo actual de tu cuenta, no el máximo que alcanzaste. Si baja de $200 la web app se bloquea; si baja de $50 sales del canal de Telegram, siempre con aviso y plazo previos. En el demo el saldo lo eliges tú; en producción se valida con el broker y el nivel se actualiza solo.</p>
+</main>
+
+<div class="modal" id="doc" hidden role="dialog" aria-modal="true" aria-labelledby="dt">
+  <div class="mbox">
+    <header><h2 id="dt">Términos y Condiciones</h2></header>
+    <div class="body">
+      <h3>1. Qué es GratisFX</h3><p>Un servicio informativo de señales y educación sobre mercados. No es asesoría financiera: tú decides si operas y bajo tu responsabilidad.</p>
+      <h3>2. No somos el broker</h3><p>GratisFX no recibe, custodia ni administra tu dinero. Tu saldo está en tu cuenta con el broker.</p>
+      <h3>3. Responsabilidad</h3><p>No respondemos por la operativa del broker, los retiros, su solvencia ni por lo que ocurra en tu cuenta con él.</p>
+      <h3>4. Riesgo</h3><p>Operar con CFDs, forex, oro y crypto conlleva un alto nivel de riesgo. Puedes perder parte o todo tu capital. Los resultados pasados no garantizan resultados futuros.</p>
+      <h3>5. Validación de tu cuenta</h3><p>Autorizas que verifiquemos con el broker tu número de cuenta y tu balance. Usamos tu correo y tu número de cuenta para identificarte, y tu PIN para proteger tu acceso. El tratamiento de tus datos se explica en la Política de Privacidad.</p>
+      <h3>6. Niveles y saldo</h3><p>Tus herramientas dependen del saldo actual de tu cuenta, no del máximo alcanzado. Si baja de $200 se bloquea la web app; si baja de $50 sales del canal de Telegram, con aviso y plazo previos.</p>
+      <h3>7. Tu PIN</h3><p>Es personal e intransferible. GratisFX nunca te lo pedirá por mensaje.</p>
+      <h3>8. Relación con el broker</h3><p>[Completar: indicar si GratisFX recibe una compensación del broker por las cuentas abiertas con nuestro enlace.]</p>
+      <h3>9. Cambios</h3><p>Podemos actualizar estos términos. Si cambian, te pediremos aceptarlos de nuevo.</p>
+      <p style="margin-top:14px;font-size:.8rem">Texto de ejemplo: aquí va tu documento definitivo, revisado por un abogado.</p>
+    </div>
+    <div class="foot"><button type="button" class="btn primary" id="doc-x">Cerrar</button></div>
+  </div>
+</div>
+<div id="toast" hidden role="status"></div>
+
+<script>
+/* ===== CONFIGURACIÓN ===== */
+var CONFIG = {
+  links: { landing: "./", bot: "https://t.me/gratisfxbot?start=web", webapp: "https://app.gratisfx.com" },
+  termsVersion: "demo-1"
+};
+/* Nivel: [saldo, icono, etiqueta, título, descripción, puntos, módulo, temas, acción] */
+var LV = [
+ [50,"✈️","Nivel 1 · Señales","Señales en Telegram","Todas las señales de oro, divisas, bolsa y crypto en un solo canal.",["Canal único con todas las señales","Tutorial de inicio"],"Tutorial de inicio",["Cómo tomar una señal","Cuenta demo o real","Enlazar a MT4 y MT5"],["Abrir el canal","bot"]],
+ [200,"📱","Nivel 2 · Web app","Web app y calculadora de lotaje","La app que instalas en tu celular: recibe tus señales con avisos, personalízalas y calcula tu lotaje.",["Personalización de señales","Calculadora de lotaje"],"Módulo 1 · Forex Básico",["Pips y lotes","Tipos de órdenes","Precauciones","+2 más"],["Abrir la web app","webapp"]],
+ [300,"🥇","Nivel 3 · Scanner 1 de 4","Scanner de oro","Alertas del oro con video de uso.",["Scanner XAUUSD","Video de instrucciones"],"Módulo 2 · Forex Intermedio I",["TradingView","Soporte y resistencia","Tendencia","+2 más"]],
+ [400,"💱","Nivel 3 · Scanner 2 de 4","Scanner de forex","Alertas de divisas con video de uso.",["Scanner de pares de divisas","Video de instrucciones"],"Módulo 3 · Forex Intermedio II",["Estructura de mercado","Triángulos","Bandera y banderín"]],
+ [500,"₿","Nivel 3 · Scanner 3 de 4","Scanner de crypto","Alertas de criptomonedas con video de uso.",["Scanner de crypto","Video de instrucciones"],"Módulo 4 · Forex Intermedio III",["Hombro-cabeza-hombro","Formación M y W","Triple techo y suelo","+2 más"]],
+ [600,"📊","Nivel 3 · Scanner 4 de 4","Scanner bursátil","Alertas de índices y acciones con video de uso.",["Scanner de índices y acciones","Video de instrucciones"],"Módulo 5 · Avanzado I",["Retroceso de Fibonacci","Extensión de Fibonacci","Movimiento XABC"]],
+ [800,"👆","Nivel 4 · Tap to trade","Tap to trade","Opera desde la app con un toque.",["Ejecución rápida desde la app"],"Módulos 6 y 7 · Armónicos y Avanzado II",["Gartley y Mariposa","Murciélago y Cangrejo","CHoCH y BOS","+1 más"]],
+ [1000,"🤖","Nivel 5 · Automáticos","Automatismos","Robots que operan por ti, manos libres.",["Robots automáticos","Configuración guiada"],"Módulo 8 · Estrategias",["Scalping de apertura","Ruptura intradía","Indicadores aplicados"]]
+];
+var NODES = [50,200,300,400,500,600,800,1000];
+/* ========================= */
+
+function $(i){ return document.getElementById(i); }
+function money(n){ return "$" + n.toLocaleString("es-CO"); }
+document.querySelectorAll("[data-link]").forEach(function(a){ a.href = CONFIG.links[a.getAttribute("data-link")] + (a.getAttribute("data-hash") || ""); });
+
+/* Estado del demo (en producción esto vive en el servidor, no en el navegador) */
+var K = "gfx_demo", SK = "gfx_in", S = null, tmp = null, tab = "first", demoBal = 250, fails = 0, lockUntil = 0, inS = false;
+try { S = JSON.parse(localStorage.getItem(K) || "null"); inS = sessionStorage.getItem(SK) === "1"; } catch(e) {}
+function save(){ try { localStorage.setItem(K, JSON.stringify(S)); } catch(e) {} }
+function setIn(v){ inS = v; try { v ? sessionStorage.setItem(SK, "1") : sessionStorage.removeItem(SK); } catch(e) {} }
+if (S) tab = "login";
+
+function hash(s){
+  if (window.crypto && crypto.subtle) return crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)).then(function(b){ return Array.from(new Uint8Array(b)).map(function(x){ return x.toString(16).padStart(2,"0"); }).join(""); });
+  return Promise.resolve(btoa(s));
+}
+function weak(p){ var d = p.split("").map(Number), u = true, w = true; for (var i = 1; i < 6; i++){ if (d[i] !== d[i-1] + 1) u = false; if (d[i] !== d[i-1] - 1) w = false; } return u || w || /^(\d)\1+$/.test(p); }
+function mask(a){ return "••••" + String(a).slice(-4); }
+function toast(m){ var t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ t.hidden = true; }, 3200); }
+var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/* Saldo de prueba (solo demo) */
+[0,50,250,450,800,1000].forEach(function(v){
+  var b = document.createElement("button"); b.type = "button"; b.className = "pill"; b.textContent = money(v); b.dataset.v = v;
+  b.addEventListener("click", function(){ demoBal = v; if (S && inS){ S.bal = v; S.at = Date.now(); save(); } render(); });
+  $("chips").appendChild(b);
+});
+$("reset").addEventListener("click", function(){ try { localStorage.removeItem(K); } catch(e) {} S = null; tmp = null; setIn(false); tab = "first"; render(); toast("Demo reiniciado"); });
+
+/* Pestañas */
+document.querySelectorAll("[data-t]").forEach(function(b){ b.addEventListener("click", function(){ tab = b.dataset.t; render(); }); });
+
+/* 1) Validar cuenta (demo: siempre valida si los datos son correctos) */
+$("b-val").addEventListener("click", function(){
+  var e = $("e1").value.trim().toLowerCase(), a = $("a1").value.trim(), r = $("r1");
+  if (!EMAIL.test(e)) { r.textContent = "Escribe el correo de tu cuenta del broker."; return; }
+  if (!/^\d{5,10}$/.test(a)) { r.textContent = "El número de cuenta son solo dígitos (5 a 10)."; return; }
+  if (!$("tc").checked) { r.textContent = "Marca la casilla para continuar."; return; }
+  r.textContent = ""; var btn = $("b-val"); btn.disabled = true; btn.textContent = "Validando…";
+  setTimeout(function(){ btn.disabled = false; btn.textContent = "Validar mi cuenta"; tmp = { email: e, acct: a, bal: demoBal, terms: { v: CONFIG.termsVersion, at: Date.now() } }; render(); $("q1").focus(); }, 900);
+});
+
+/* 2) Crear PIN */
+$("b-pin").addEventListener("click", function(){
+  var p = $("q1").value, r = $("r3");
+  if (!/^\d{6}$/.test(p)) { r.textContent = "El PIN debe tener 6 dígitos."; return; }
+  if (weak(p)) { r.textContent = "Elige un PIN menos obvio (nada de 123456 o 111111)."; return; }
+  if (p !== $("q2").value) { r.textContent = "Los dos PIN no coinciden."; return; }
+  hash(p).then(function(h){ tmp.pin = h; tmp.at = Date.now(); S = tmp; tmp = null; save(); setIn(true); $("q1").value = $("q2").value = ""; r.textContent = ""; render(); toast("Listo, ya estás dentro"); });
+});
+
+/* 3) Entrar con correo + cuenta + PIN */
+$("b-in").addEventListener("click", function(){
+  var r = $("r2"), e = $("e2").value.trim().toLowerCase(), a = $("a2").value.trim(), p = $("q0").value;
+  if (Date.now() < lockUntil) { r.textContent = "Demasiados intentos. Espera un momento y vuelve a intentar."; return; }
+  if (!EMAIL.test(e) || !a || !/^\d{6}$/.test(p)) { r.textContent = "Completa tu correo, tu cuenta y tu PIN de 6 dígitos."; return; }
+  hash(p).then(function(h){
+    if (S && S.email === e && S.acct === a && S.pin === h) { fails = 0; r.textContent = ""; $("q0").value = ""; setIn(true); render(); return; }
+    fails++; if (fails >= 5) { lockUntil = Date.now() + 30000; fails = 0; r.textContent = "Demasiados intentos. Espera 30 segundos."; } else r.textContent = "Los datos no coinciden. Revisa tu correo, tu cuenta y tu PIN.";
+  });
+});
+
+$("b-out").addEventListener("click", function(){ setIn(false); tab = "login"; render(); });
+$("b-all").addEventListener("click", function(){ toast("Demo: en producción se cierran tus otras sesiones."); });
+
+/* Documento completo */
+var docEl = $("doc");
+document.querySelectorAll("[data-doc]").forEach(function(b){ b.addEventListener("click", function(){ docEl.hidden = false; $("doc-x").focus(); }); });
+function closeDoc(){ docEl.hidden = true; }
+$("doc-x").addEventListener("click", closeDoc);
+docEl.addEventListener("click", function(e){ if (e.target === docEl) closeDoc(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDoc(); });
+
+/* Pintar pantalla según el estado */
+function render(){
+  var logged = !!(S && inS), bal = logged ? S.bal : 0;
+  $("gate").hidden = logged || !!tmp; $("p-pin").hidden = logged || !tmp; $("p-in").hidden = !logged;
+  $("p-first").hidden = tab !== "first"; $("p-login").hidden = tab !== "login";
+  document.querySelectorAll("[data-t]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.t === tab ? "true" : "false"); });
+  document.querySelectorAll("#chips .pill").forEach(function(b){ b.setAttribute("aria-pressed", Number(b.dataset.v) === (logged ? S.bal : demoBal) ? "true" : "false"); });
+  if (tmp) $("mask").textContent = "OneRoyal " + mask(tmp.acct);
+  if (logged){ $("acm").textContent = mask(S.acct); $("bal2").textContent = money(S.bal); $("when").textContent = "· al " + new Date(S.at || Date.now()).toLocaleDateString("es-CO"); }
+
+  $("hi").textContent = logged ? "Hola, " + S.email.split("@")[0] : "Tu dashboard";
+  $("sub").textContent = logged ? "Esto es lo que tienes desbloqueado según tu saldo." : "Vincula tu cuenta para ver tu saldo y tus herramientas.";
+  var n = bal >= 1000 ? 5 : bal >= 800 ? 4 : bal >= 300 ? 3 : bal >= 200 ? 2 : bal >= 50 ? 1 : 0;
+  $("st").textContent = n ? "Nivel " + n : "Sin desbloqueos"; $("st").className = "st" + (n ? " on" : "");
+
+  $("cap").textContent = "Tu capital: " + money(bal);
+  $("bar").innerHTML = '<div class="fill" style="width:' + Math.min(100, bal / 10) + '%"></div>' + NODES.map(function(v){ return '<b class="' + (bal >= v ? "on" : "") + '" style="left:' + v / 10 + '%" title="' + money(v) + '"></b>'; }).join("");
+
+  var st = [["Crear tu cuenta en el broker", logged ? 1 : 0, "Paso 1"], ["Vincular y validar tu cuenta", logged ? 1 : 0, "Paso clave"], ["Crear tu PIN", logged ? 1 : 0, "6 dígitos"],
+            ["Unirte al canal de Telegram", 0, bal >= 50 ? '<a href="' + CONFIG.links.bot + '" target="_blank" rel="noopener">Abrir</a>' : "Desde $50"],
+            ["Instalar la app en tu celular", 0, bal >= 200 ? '<a href="' + CONFIG.links.webapp + '" target="_blank" rel="noopener">Abrir</a>' : "Desde $200"]];
+  var done = st.filter(function(x){ return x[1]; }).length;
+  $("cnt").textContent = done + " de 5";
+  $("steps").innerHTML = st.map(function(x){ return '<li class="' + (x[1] ? "d" : "") + '"><span class="ck">' + (x[1] ? "✓" : "") + "</span><span>" + x[0] + "</span><em>" + (x[1] ? "Listo" : x[2]) + "</em></li>"; }).join("");
+
+  $("lvls").innerHTML = LV.map(function(l){
+    var ok = bal >= l[0], act = l[8];
+    var foot = ok ? '<div class="lk2"><div class="r"><span>🔓 <b class="g">Desbloqueado</b></span><small>Tu saldo: ' + money(bal) + "</small></div>" + (act ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + CONFIG.links[act[1]] + '">' + act[0] + "</a>" : "") + "</div>"
+      : '<div class="lk2"><div class="r"><span>🔒 Se desbloquea con <b>' + money(l[0]) + "</b></span><small>Te faltan " + money(l[0] - bal) + '</small></div><div class="mini"><i style="width:' + Math.min(100, bal / l[0] * 100) + '%"></i></div></div>';
+    return '<article class="lc' + (ok ? " on" : "") + '"><span class="ic">' + l[1] + '</span><span class="tg">' + l[2] + "</span><h3>" + l[3] + "</h3><p>" + l[4] + "</p><ul>" + l[5].map(function(x){ return "<li>" + x + "</li>"; }).join("") + '</ul><div class="mod">🎓 ' + l[6] + '</div><div class="chips">' + l[7].map(function(x){ return "<span>" + x + "</span>"; }).join("") + "</div>" + foot + "</article>";
+  }).join("");
+}
+render();
+</script>
+</body>
+</html>
