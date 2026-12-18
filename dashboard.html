@@ -111,17 +111,28 @@ ol.steps em a{color:var(--g2);font-weight:700}
 @media (max-width:480px){body{font-size:15px}.wrap{padding:0 16px}.card{padding:18px}.btn.primary,.btns .btn{width:100%}nav a{padding:7px 11px;font-size:.85rem}}
 @media (prefers-reduced-motion:reduce){.bar .fill{transition:none}}
 .gate{max-width:520px;margin:34px auto 0}[hidden]{display:none!important}
+/* cabecera: logo, icono de acceso y menú en una sola fila de botones */
+header .wrap{flex-wrap:wrap;gap:8px 12px;padding-top:12px;padding-bottom:10px}
+.brand{order:1}
+.ulogin{order:2;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;min-width:40px;padding:0 9px;border:1px solid var(--g);border-radius:999px;color:var(--g2);text-decoration:none;font:700 .9rem var(--sans)}
+.ulogin svg{width:22px;height:22px;flex:none}
+.ulogin .t{display:none}
+.ulogin.on{background:var(--g);color:#03140a}
+header nav{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+header nav::-webkit-scrollbar{display:none}
+header nav a{flex:none;padding:7px 12px;font-size:.88rem;white-space:nowrap}
+@media (min-width:760px){header nav{order:2;flex:0 1 auto;margin-left:auto;overflow:visible}.ulogin{order:3;margin-left:0;padding:0 16px}.ulogin .t{display:inline}}
 </style>
 </head>
 <body>
 
 <header><div class="wrap">
   <a class="brand" data-link="landing">Gratis<span class="g">FX</span></a>
+  <span class="ulogin on" aria-current="page" title="Mi dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="t">Mi dashboard</span></span>
   <nav aria-label="Secciones">
     <a data-link="landing">Inicio</a>
     <a data-link="landing" data-hash="#herramientas">Herramientas</a>
     <a data-link="landing" data-hash="#pasos">Registro</a>
-    <a class="me" aria-current="page">Mi dashboard</a>
   </nav>
 </div></header>
 
@@ -155,7 +166,7 @@ ol.steps em a{color:var(--g2);font-weight:700}
         <a class="btn ghost" id="b-app" target="_blank" rel="noopener" hidden>Abrir la web app</a>
         <button type="button" class="btn ghost" id="b-out">Cerrar sesión</button>
       </div>
-      <p class="sub" style="margin-top:10px;font-size:.85rem">Tu PIN se crea la primera vez que entras a la web app.</p>
+      <p class="sub" id="pinnote" style="margin-top:10px;font-size:.85rem">Tu PIN se crea la primera vez que entras a la web app.</p>
     </section>
 
     <section class="card">
@@ -296,13 +307,16 @@ function render(){
   $("bar").innerHTML = '<div class="fill" style="width:' + pct + '%"></div>';
   $("capn").textContent = nx ? "Te faltan " + money(nx.missing) + " para desbloquear " + LV[nx.k].t + "." : "¡Tienes todos los niveles desbloqueados!";
 
+  var pin = !!D.pin, appOn = !!(by.app && by.app.unlocked);
+  $("pinnote").textContent = pin ? "Tu PIN ya está creado: úsalo junto con tu correo y tu cuenta para entrar a la web app." : "Tu PIN se crea la primera vez que entras a la web app.";
+  var alink = '<a href="' + CONFIG.links.webapp + '" target="_blank" rel="noopener">Abrir</a>';
   var st = [
-    ["Cuenta validada", 1, ""], ["Términos aceptados", 1, ""],
+    ["Cuenta validada", 1, "Listo"], ["Términos aceptados", 1, "Listo"],
     ["Unirte al canal de Telegram", 0, by.tg && by.tg.unlocked ? '<a href="' + CONFIG.links.bot + '" target="_blank" rel="noopener">Abrir</a>' : "Desde " + money(by.tg ? by.tg.min : 0)],
-    ["Crear tu PIN y usar la web app", 0, by.app && by.app.unlocked ? '<a href="' + CONFIG.links.webapp + '" target="_blank" rel="noopener">Abrir</a>' : "Desde " + money(by.app ? by.app.min : 0)]
+    ["Crear tu PIN en la web app", pin ? 1 : 0, pin ? (appOn ? "Listo · " + alink : "Listo") : (appOn ? alink : "Desde " + money(by.app ? by.app.min : 0))]
   ];
   $("cnt").textContent = st.filter(function(x){ return x[1]; }).length + " de " + st.length;
-  $("steps").innerHTML = st.map(function(x){ return '<li class="' + (x[1] ? "d" : "") + '"><span class="ck">' + (x[1] ? "✓" : "") + "</span><span>" + x[0] + "</span><em>" + (x[1] ? "Listo" : x[2]) + "</em></li>"; }).join("");
+  $("steps").innerHTML = st.map(function(x){ return '<li class="' + (x[1] ? "d" : "") + '"><span class="ck">' + (x[1] ? "✓" : "") + "</span><span>" + x[0] + "</span><em>" + x[2] + "</em></li>"; }).join("");
 
   $("lvls").innerHTML = items.filter(function(x){ return LV[x.k]; }).map(function(x){
     var l = LV[x.k], act = l.act, foot;
@@ -324,6 +338,14 @@ async function boot(){
   else if (r.status === 0) toast("Sin conexión: vuelve a intentarlo en un momento.");
   else setTk("");
 }
+async function refresh(){
+  var t = getTk(); if (!D || !t) return;
+  var r = await api("GET", "me", { q: { token: t } });
+  if (r.status === 200 && r.json && r.json.levels) { D = r.json; render(); }
+  else if (r.status === 401) { setTk(""); D = null; render(); }
+}
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) refresh(); });
+window.addEventListener("focus", refresh);
 boot();
 </script>
 </body>
