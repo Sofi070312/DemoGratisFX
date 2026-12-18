@@ -110,6 +110,7 @@ ol.steps em a{color:var(--g2);font-weight:700}
 @media (max-width:700px){.lvls,.f{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){body{font-size:15px}.wrap{padding:0 16px}.card{padding:18px}.btn.primary,.btns .btn{width:100%}nav a{padding:7px 11px;font-size:.85rem}}
 @media (prefers-reduced-motion:reduce){.bar .fill{transition:none}}
+.gate{max-width:520px;margin:34px auto 0}[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -125,78 +126,57 @@ ol.steps em a{color:var(--g2);font-weight:700}
 </div></header>
 
 <main class="wrap">
-  <div class="demo" id="demo"><span>Modo demo · Saldo de prueba:</span><span id="chips"></span><button type="button" class="x" id="reset">Reiniciar demo</button></div>
 
-  <div class="row">
-    <div><h1 id="hi">Tu dashboard</h1><p class="sub" id="sub"></p></div>
-    <span class="st" id="st">Sin desbloqueos</span>
-  </div>
+  <!-- ENTRADA: correo y número de cuenta del broker -->
+  <section class="card gate" id="gate">
+    <h2>Entra a tu dashboard</h2>
+    <p class="sub">Escribe el correo y el número de cuenta de tu broker (OneRoyal). Al validarlos verás tus niveles y lo que tienes desbloqueado.</p>
+    <div class="f" style="margin-top:14px">
+      <div><label for="em">Correo de tu cuenta del broker</label><input id="em" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com"></div>
+      <div><label for="ac">Número de cuenta (login)</label><input id="ac" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 12345678"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="tc"><span>He leído y acepto este deslinde y los <button type="button" class="lk" data-doc>Términos y Condiciones</button>.</span></label>
+    <p class="err" id="err" role="alert"></p>
+    <button type="button" class="btn primary" id="go">Entrar</button>
+    <p class="sub" style="margin-top:14px;font-size:.85rem">¿Todavía no tienes cuenta? <a data-link="landing" data-hash="#pasos" class="g">Mira los pasos para abrirla</a>.</p>
+  </section>
 
-  <section class="card" id="acct" aria-live="polite">
-    <div id="gate">
-      <h2>Vincula tu cuenta de trading</h2>
-      <p class="sub">Debe estar abierta con OneRoyal, con nuestro enlace.</p>
-      <div class="tabs"><button type="button" class="pill" data-t="first">Primera vez</button><button type="button" class="pill" data-t="login">Ya tengo PIN</button></div>
-
-      <div id="p-first">
-        <div class="f">
-          <div><label for="e1">Correo de tu cuenta del broker</label><input id="e1" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com"></div>
-          <div><label for="a1">Número de cuenta (login)</label><input id="a1" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 12345678"></div>
-        </div>
-        <label class="chk"><input type="checkbox" id="tc"><span>He leído y acepto este deslinde y los <button type="button" class="lk" data-doc>Términos y Condiciones</button>.</span></label>
-        <p class="err" id="r1" role="alert"></p>
-        <button type="button" class="btn primary" id="b-val">Validar mi cuenta</button>
-      </div>
-
-      <div id="p-login" hidden>
-        <div class="f">
-          <div><label for="e2">Correo de tu cuenta del broker</label><input id="e2" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com"></div>
-          <div><label for="a2">Número de cuenta (login)</label><input id="a2" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 12345678"></div>
-          <div class="full"><label for="q0">Tu PIN de 6 dígitos</label><input id="q0" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="••••••"></div>
-        </div>
-        <p class="err" id="r2" role="alert"></p>
-        <button type="button" class="btn primary" id="b-in">Entrar</button>
-      </div>
+  <!-- DASHBOARD -->
+  <div id="dash" hidden>
+    <div class="row">
+      <div><h1 id="hi"></h1><p class="sub" id="sub">Esto es lo que tienes desbloqueado según el saldo de tu cuenta.</p></div>
+      <span class="st" id="st"></span>
     </div>
 
-    <div id="p-pin" hidden>
-      <h2>Cuenta validada ✓ <span class="g" id="mask"></span></h2>
-      <p class="sub">Crea un PIN de 6 dígitos. Con él entrarás la próxima vez, junto con tu correo y tu número de cuenta.</p>
-      <div class="f">
-        <div><label for="q1">Nuevo PIN</label><input id="q1" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="••••••"></div>
-        <div><label for="q2">Repite el PIN</label><input id="q2" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="••••••"></div>
-      </div>
-      <p class="err" id="r3" role="alert"></p>
-      <button type="button" class="btn primary" id="b-pin">Guardar PIN y entrar</button>
-    </div>
-
-    <div id="p-in" hidden>
+    <section class="card" aria-live="polite">
       <h2>Cuenta vinculada ✓</h2>
-      <div class="kv"><span>OneRoyal · <b id="acm"></b></span><span>Saldo <b id="bal2"></b> <small id="when"></small></span></div>
+      <div class="kv"><span>OneRoyal · <b id="acm"></b></span><span id="when"></span></div>
       <div class="btns">
+        <a class="btn ghost" id="b-app" target="_blank" rel="noopener" hidden>Abrir la web app</a>
         <button type="button" class="btn ghost" id="b-out">Cerrar sesión</button>
-        <button type="button" class="btn ghost" id="b-all">Cerrar sesión en otros dispositivos</button>
       </div>
-    </div>
-  </section>
+      <p class="sub" style="margin-top:10px;font-size:.85rem">Tu PIN se crea la primera vez que entras a la web app.</p>
+    </section>
 
-  <section class="card">
-    <div class="cap"><b id="cap">Tu capital: $0</b><span class="sub" style="margin:0">Meta: $1.000</span></div>
-    <div class="bar" id="bar" role="img" aria-label="Progreso de capital"></div>
-  </section>
+    <section class="card">
+      <div class="cap"><b id="cap"></b><span class="sub" id="capr" style="margin:0"></span></div>
+      <div class="bar" id="bar" role="img" aria-label="Progreso hacia el siguiente nivel"></div>
+      <p class="sub" id="capn" style="margin-top:8px"></p>
+    </section>
 
-  <section class="card">
-    <h2>Tus primeros pasos <span class="sub" id="cnt"></span></h2>
-    <ol class="steps" id="steps"></ol>
-  </section>
+    <section class="card">
+      <h2>Tus primeros pasos <span class="sub" id="cnt"></span></h2>
+      <ol class="steps" id="steps"></ol>
+    </section>
 
-  <section>
-    <h2>Tus niveles</h2>
-    <p class="sub">Más balance en tu cuenta, más herramientas y educación.</p>
-    <div class="lvls" id="lvls"></div>
-  </section>
+    <section>
+      <h2>Tus niveles</h2>
+      <p class="sub">Más balance en tu cuenta, más herramientas y educación.</p>
+      <div class="lvls" id="lvls"></div>
+    </section>
 
-  <p class="note">Tu nivel sigue el saldo actual de tu cuenta, no el máximo que alcanzaste. Si baja de $200 la web app se bloquea; si baja de $50 sales del canal de Telegram, siempre con aviso y plazo previos. En el demo el saldo lo eliges tú; en producción se valida con el broker y el nivel se actualiza solo.</p>
+    <p class="note">Tu nivel sigue el saldo actual de tu cuenta, que se actualiza cuando cargamos el listado del broker. Si baja de lo que pide un nivel, esa herramienta se bloquea; si baja del saldo del canal de Telegram, sales del canal, siempre con aviso y plazo previos.</p>
+  </div>
 </main>
 
 <div class="modal" id="doc" hidden role="dialog" aria-modal="true" aria-labelledby="dt">
@@ -207,9 +187,9 @@ ol.steps em a{color:var(--g2);font-weight:700}
       <h3>2. No somos el broker</h3><p>GratisFX no recibe, custodia ni administra tu dinero. Tu saldo está en tu cuenta con el broker.</p>
       <h3>3. Responsabilidad</h3><p>No respondemos por la operativa del broker, los retiros, su solvencia ni por lo que ocurra en tu cuenta con él.</p>
       <h3>4. Riesgo</h3><p>Operar con CFDs, forex, oro y crypto conlleva un alto nivel de riesgo. Puedes perder parte o todo tu capital. Los resultados pasados no garantizan resultados futuros.</p>
-      <h3>5. Validación de tu cuenta</h3><p>Autorizas que verifiquemos con el broker tu número de cuenta y tu balance. Usamos tu correo y tu número de cuenta para identificarte, y tu PIN para proteger tu acceso. El tratamiento de tus datos se explica en la Política de Privacidad.</p>
-      <h3>6. Niveles y saldo</h3><p>Tus herramientas dependen del saldo actual de tu cuenta, no del máximo alcanzado. Si baja de $200 se bloquea la web app; si baja de $50 sales del canal de Telegram, con aviso y plazo previos.</p>
-      <h3>7. Tu PIN</h3><p>Es personal e intransferible. GratisFX nunca te lo pedirá por mensaje.</p>
+      <h3>5. Validación de tu cuenta</h3><p>Autorizas que verifiquemos con el broker tu número de cuenta y tu balance. Usamos tu correo y tu número de cuenta para identificarte. El tratamiento de tus datos se explica en la Política de Privacidad.</p>
+      <h3>6. Niveles y saldo</h3><p>Tus herramientas dependen del saldo actual de tu cuenta, no del máximo alcanzado. Cada nivel indica el saldo con el que se desbloquea. Si tu saldo baja de lo que pide un nivel, esa herramienta se bloquea; si baja del saldo del canal de Telegram, sales del canal, con aviso y plazo previos.</p>
+      <h3>7. Tu PIN</h3><p>El PIN que creas en la web app es personal e intransferible. GratisFX nunca te lo pedirá por mensaje.</p>
       <h3>8. Relación con el broker</h3><p>[Completar: indicar si GratisFX recibe una compensación del broker por las cuentas abiertas con nuestro enlace.]</p>
       <h3>9. Cambios</h3><p>Podemos actualizar estos términos. Si cambian, te pediremos aceptarlos de nuevo.</p>
       <p style="margin-top:14px;font-size:.8rem">Texto de ejemplo: aquí va tu documento definitivo, revisado por un abogado.</p>
@@ -222,86 +202,71 @@ ol.steps em a{color:var(--g2);font-weight:700}
 <script>
 /* ===== CONFIGURACIÓN ===== */
 var CONFIG = {
-  links: { landing: "./", bot: "https://t.me/gratisfxbot?start=web", webapp: "https://app.gratisfx.com" },
-  termsVersion: "demo-1"
+  api: "https://www.moneymentors.pro/_functions/gfxdash",   /* servidor en Wix (rutas /gfxdash) */
+  links: { landing: "./", bot: "https://t.me/gratisfxbot?start=web", webapp: "https://app.gratisfx.com" }
 };
-/* Nivel: [saldo, icono, etiqueta, título, descripción, puntos, módulo, temas, acción] */
-var LV = [
- [50,"✈️","Nivel 1 · Señales","Señales en Telegram","Todas las señales de oro, divisas, bolsa y crypto en un solo canal.",["Canal único con todas las señales","Tutorial de inicio"],"Tutorial de inicio",["Cómo tomar una señal","Cuenta demo o real","Enlazar a MT4 y MT5"],["Abrir el canal","bot"]],
- [200,"📱","Nivel 2 · Web app","Web app y calculadora de lotaje","La app que instalas en tu celular: recibe tus señales con avisos, personalízalas y calcula tu lotaje.",["Personalización de señales","Calculadora de lotaje"],"Módulo 1 · Forex Básico",["Pips y lotes","Tipos de órdenes","Precauciones","+2 más"],["Abrir la web app","webapp"]],
- [300,"🥇","Nivel 3 · Scanner 1 de 4","Scanner de oro","Alertas del oro con video de uso.",["Scanner XAUUSD","Video de instrucciones"],"Módulo 2 · Forex Intermedio I",["TradingView","Soporte y resistencia","Tendencia","+2 más"]],
- [400,"💱","Nivel 3 · Scanner 2 de 4","Scanner de forex","Alertas de divisas con video de uso.",["Scanner de pares de divisas","Video de instrucciones"],"Módulo 3 · Forex Intermedio II",["Estructura de mercado","Triángulos","Bandera y banderín"]],
- [500,"₿","Nivel 3 · Scanner 3 de 4","Scanner de crypto","Alertas de criptomonedas con video de uso.",["Scanner de crypto","Video de instrucciones"],"Módulo 4 · Forex Intermedio III",["Hombro-cabeza-hombro","Formación M y W","Triple techo y suelo","+2 más"]],
- [600,"📊","Nivel 3 · Scanner 4 de 4","Scanner bursátil","Alertas de índices y acciones con video de uso.",["Scanner de índices y acciones","Video de instrucciones"],"Módulo 5 · Avanzado I",["Retroceso de Fibonacci","Extensión de Fibonacci","Movimiento XABC"]],
- [800,"👆","Nivel 4 · Tap to trade","Tap to trade","Opera desde la app con un toque.",["Ejecución rápida desde la app"],"Módulos 6 y 7 · Armónicos y Avanzado II",["Gartley y Mariposa","Murciélago y Cangrejo","CHoCH y BOS","+1 más"]],
- [1000,"🤖","Nivel 5 · Automáticos","Automatismos","Robots que operan por ti, manos libres.",["Robots automáticos","Configuración guiada"],"Módulo 8 · Estrategias",["Scalping de apertura","Ruptura intradía","Indicadores aplicados"]]
-];
-var NODES = [50,200,300,400,500,600,800,1000];
+/* Contenido de cada nivel. El saldo que lo desbloquea NO está aquí: viene del servidor (se edita en el admin). */
+var LV = {
+  tg:     { ic:"✈️", tag:"Nivel 1 · Señales", t:"Señales en Telegram", d:"Todas las señales de oro, divisas, bolsa y crypto en un solo canal.", b:["Canal único con todas las señales","Tutorial de inicio"], m:"Tutorial de inicio", c:["Cómo tomar una señal","Cuenta demo o real","Enlazar a MT4 y MT5"], act:["Abrir el canal","bot"] },
+  app:    { ic:"📱", tag:"Nivel 2 · Web app", t:"Web app y calculadora de lotaje", d:"La app que instalas en tu celular: recibe tus señales con avisos, personalízalas y calcula tu lotaje.", b:["Personalización de señales","Calculadora de lotaje"], m:"Módulo 1 · Forex Básico", c:["Pips y lotes","Tipos de órdenes","Precauciones","+2 más"], act:["Abrir la web app","webapp"] },
+  gold:   { ic:"🥇", tag:"Nivel 3 · Scanner 1 de 4", t:"Scanner de oro", d:"Alertas del oro con video de uso.", b:["Scanner XAUUSD","Video de instrucciones"], m:"Módulo 2 · Forex Intermedio I", c:["TradingView","Soporte y resistencia","Tendencia","+2 más"] },
+  fx:     { ic:"💱", tag:"Nivel 3 · Scanner 2 de 4", t:"Scanner de forex", d:"Alertas de divisas con video de uso.", b:["Scanner de pares de divisas","Video de instrucciones"], m:"Módulo 3 · Forex Intermedio II", c:["Estructura de mercado","Triángulos","Bandera y banderín"] },
+  crypto: { ic:"₿", tag:"Nivel 3 · Scanner 3 de 4", t:"Scanner de crypto", d:"Alertas de criptomonedas con video de uso.", b:["Scanner de crypto","Video de instrucciones"], m:"Módulo 4 · Forex Intermedio III", c:["Hombro-cabeza-hombro","Formación M y W","Triple techo y suelo","+2 más"] },
+  idx:    { ic:"📊", tag:"Nivel 3 · Scanner 4 de 4", t:"Scanner bursátil", d:"Alertas de índices y acciones con video de uso.", b:["Scanner de índices y acciones","Video de instrucciones"], m:"Módulo 5 · Avanzado I", c:["Retroceso de Fibonacci","Extensión de Fibonacci","Movimiento XABC"] },
+  tap:    { ic:"👆", tag:"Nivel 4 · Tap to trade", t:"Tap to trade", d:"Opera desde la app con un toque.", b:["Ejecución rápida desde la app"], m:"Módulos 6 y 7 · Armónicos y Avanzado II", c:["Gartley y Mariposa","Murciélago y Cangrejo","CHoCH y BOS","+1 más"] },
+  auto:   { ic:"🤖", tag:"Nivel 5 · Automáticos", t:"Automatismos", d:"Robots que operan por ti, manos libres.", b:["Robots automáticos","Configuración guiada"], m:"Módulo 8 · Estrategias", c:["Scalping de apertura","Ruptura intradía","Indicadores aplicados"] }
+};
 /* ========================= */
 
 function $(i){ return document.getElementById(i); }
-function money(n){ return "$" + n.toLocaleString("es-CO"); }
+function money(n){ return "$" + Number(n).toLocaleString("es-CO"); }
 document.querySelectorAll("[data-link]").forEach(function(a){ a.href = CONFIG.links[a.getAttribute("data-link")] + (a.getAttribute("data-hash") || ""); });
-
-/* Estado del demo (en producción esto vive en el servidor, no en el navegador) */
-var K = "gfx_demo", SK = "gfx_in", S = null, tmp = null, tab = "first", demoBal = 250, fails = 0, lockUntil = 0, inS = false;
-try { S = JSON.parse(localStorage.getItem(K) || "null"); inS = sessionStorage.getItem(SK) === "1"; } catch(e) {}
-function save(){ try { localStorage.setItem(K, JSON.stringify(S)); } catch(e) {} }
-function setIn(v){ inS = v; try { v ? sessionStorage.setItem(SK, "1") : sessionStorage.removeItem(SK); } catch(e) {} }
-if (S) tab = "login";
-
-function hash(s){
-  if (window.crypto && crypto.subtle) return crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)).then(function(b){ return Array.from(new Uint8Array(b)).map(function(x){ return x.toString(16).padStart(2,"0"); }).join(""); });
-  return Promise.resolve(btoa(s));
-}
-function weak(p){ var d = p.split("").map(Number), u = true, w = true; for (var i = 1; i < 6; i++){ if (d[i] !== d[i-1] + 1) u = false; if (d[i] !== d[i-1] - 1) w = false; } return u || w || /^(\d)\1+$/.test(p); }
-function mask(a){ return "••••" + String(a).slice(-4); }
 function toast(m){ var t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ t.hidden = true; }, 3200); }
 var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/* Saldo de prueba (solo demo) */
-[0,50,250,450,800,1000].forEach(function(v){
-  var b = document.createElement("button"); b.type = "button"; b.className = "pill"; b.textContent = money(v); b.dataset.v = v;
-  b.addEventListener("click", function(){ demoBal = v; if (S && inS){ S.bal = v; S.at = Date.now(); save(); } render(); });
-  $("chips").appendChild(b);
-});
-$("reset").addEventListener("click", function(){ try { localStorage.removeItem(K); } catch(e) {} S = null; tmp = null; setIn(false); tab = "first"; render(); toast("Demo reiniciado"); });
+/* Sesión del dashboard: solo se guarda el código de sesión; los datos viven en el servidor */
+var TK = "gfx_dash_tk", D = null;
+function getTk(){ try { return localStorage.getItem(TK) || ""; } catch(e) { return ""; } }
+function setTk(v){ try { if (v) localStorage.setItem(TK, v); else localStorage.removeItem(TK); } catch(e) {} }
 
-/* Pestañas */
-document.querySelectorAll("[data-t]").forEach(function(b){ b.addEventListener("click", function(){ tab = b.dataset.t; render(); }); });
+async function api(method, route, o){
+  o = o || {};
+  var url = CONFIG.api + "/" + route + (o.q ? "?" + new URLSearchParams(o.q) : "");
+  try {
+    var r = await fetch(url, { method: method, headers: o.body ? { "Content-Type": "application/json" } : {}, body: o.body ? JSON.stringify(o.body) : undefined });
+    var j = null; try { j = await r.json(); } catch(e) {}
+    return { status: r.status, json: j };
+  } catch(e) { return { status: 0, json: null }; }
+}
+function errMsg(r){
+  var e = r.json && r.json.error;
+  if (r.status === 0) return "No se pudo conectar. Revisa tu internet e inténtalo de nuevo.";
+  if (r.status === 429) return "Demasiados intentos. Espera unos " + ((r.json && r.json.minutes) || 15) + " minutos y vuelve a intentar.";
+  if (e === "datos_invalidos") return "Revisa el correo y el número de cuenta (solo dígitos).";
+  if (e === "sin_registro") return "No encontramos tu correo en nuestro listado. Revisa que esté bien escrito; si acabas de abrir tu cuenta, espera a que se actualice nuestro sistema.";
+  if (e === "cuenta_incorrecta") return "Tu correo es correcto, pero el número de cuenta no coincide. Revísalo y vuelve a intentarlo.";
+  if (e === "correo_distinto") return "Encontramos esa cuenta, pero el correo no es el que tiene registrado en el broker. Usa el correo con el que la abriste.";
+  return "Ocurrió un error. Inténtalo de nuevo en unos minutos.";
+}
 
-/* 1) Validar cuenta (demo: siempre valida si los datos son correctos) */
-$("b-val").addEventListener("click", function(){
-  var e = $("e1").value.trim().toLowerCase(), a = $("a1").value.trim(), r = $("r1");
-  if (!EMAIL.test(e)) { r.textContent = "Escribe el correo de tu cuenta del broker."; return; }
-  if (!/^\d{5,10}$/.test(a)) { r.textContent = "El número de cuenta son solo dígitos (5 a 10)."; return; }
-  if (!$("tc").checked) { r.textContent = "Marca la casilla para continuar."; return; }
-  r.textContent = ""; var btn = $("b-val"); btn.disabled = true; btn.textContent = "Validando…";
-  setTimeout(function(){ btn.disabled = false; btn.textContent = "Validar mi cuenta"; tmp = { email: e, acct: a, bal: demoBal, terms: { v: CONFIG.termsVersion, at: Date.now() } }; render(); $("q1").focus(); }, 900);
-});
-
-/* 2) Crear PIN */
-$("b-pin").addEventListener("click", function(){
-  var p = $("q1").value, r = $("r3");
-  if (!/^\d{6}$/.test(p)) { r.textContent = "El PIN debe tener 6 dígitos."; return; }
-  if (weak(p)) { r.textContent = "Elige un PIN menos obvio (nada de 123456 o 111111)."; return; }
-  if (p !== $("q2").value) { r.textContent = "Los dos PIN no coinciden."; return; }
-  hash(p).then(function(h){ tmp.pin = h; tmp.at = Date.now(); S = tmp; tmp = null; save(); setIn(true); $("q1").value = $("q2").value = ""; r.textContent = ""; render(); toast("Listo, ya estás dentro"); });
-});
-
-/* 3) Entrar con correo + cuenta + PIN */
-$("b-in").addEventListener("click", function(){
-  var r = $("r2"), e = $("e2").value.trim().toLowerCase(), a = $("a2").value.trim(), p = $("q0").value;
-  if (Date.now() < lockUntil) { r.textContent = "Demasiados intentos. Espera un momento y vuelve a intentar."; return; }
-  if (!EMAIL.test(e) || !a || !/^\d{6}$/.test(p)) { r.textContent = "Completa tu correo, tu cuenta y tu PIN de 6 dígitos."; return; }
-  hash(p).then(function(h){
-    if (S && S.email === e && S.acct === a && S.pin === h) { fails = 0; r.textContent = ""; $("q0").value = ""; setIn(true); render(); return; }
-    fails++; if (fails >= 5) { lockUntil = Date.now() + 30000; fails = 0; r.textContent = "Demasiados intentos. Espera 30 segundos."; } else r.textContent = "Los datos no coinciden. Revisa tu correo, tu cuenta y tu PIN.";
-  });
+/* Entrar */
+$("go").addEventListener("click", async function(){
+  var em = $("em").value.trim().toLowerCase(), ac = $("ac").value.replace(/\D/g, ""), er = $("err"), btn = $("go");
+  if (!EMAIL.test(em)) { er.textContent = "Escribe el correo de tu cuenta del broker."; return; }
+  if (ac.length < 5) { er.textContent = "Escribe tu número de cuenta (5 dígitos o más)."; return; }
+  er.textContent = ""; btn.disabled = true; btn.textContent = "Validando…";
+  var r = await api("POST", "login", { body: { email: em, account: ac, accept: $("tc").checked } });
+  btn.disabled = false; btn.textContent = "Entrar";
+  if (r.status === 200 && r.json && r.json.token) { setTk(r.json.token); D = r.json; render(); toast("Listo, ya estás dentro"); return; }
+  if (r.status === 409 && r.json && r.json.error === "terminos") { er.textContent = "Marca la casilla para aceptar los términos y vuelve a pulsar Entrar."; $("tc").focus(); return; }
+  er.textContent = errMsg(r);
 });
 
-$("b-out").addEventListener("click", function(){ setIn(false); tab = "login"; render(); });
-$("b-all").addEventListener("click", function(){ toast("Demo: en producción se cierran tus otras sesiones."); });
+/* Salir */
+$("b-out").addEventListener("click", async function(){
+  var t = getTk(); if (t) api("POST", "logout", { body: { token: t } });
+  setTk(""); D = null; render();
+});
 
 /* Documento completo */
 var docEl = $("doc");
@@ -311,39 +276,55 @@ $("doc-x").addEventListener("click", closeDoc);
 docEl.addEventListener("click", function(e){ if (e.target === docEl) closeDoc(); });
 document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDoc(); });
 
-/* Pintar pantalla según el estado */
+/* Pintar pantalla según los datos del servidor (no incluyen el saldo exacto) */
 function render(){
-  var logged = !!(S && inS), bal = logged ? S.bal : 0;
-  $("gate").hidden = logged || !!tmp; $("p-pin").hidden = logged || !tmp; $("p-in").hidden = !logged;
-  $("p-first").hidden = tab !== "first"; $("p-login").hidden = tab !== "login";
-  document.querySelectorAll("[data-t]").forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.t === tab ? "true" : "false"); });
-  document.querySelectorAll("#chips .pill").forEach(function(b){ b.setAttribute("aria-pressed", Number(b.dataset.v) === (logged ? S.bal : demoBal) ? "true" : "false"); });
-  if (tmp) $("mask").textContent = "OneRoyal " + mask(tmp.acct);
-  if (logged){ $("acm").textContent = mask(S.acct); $("bal2").textContent = money(S.bal); $("when").textContent = "· al " + new Date(S.at || Date.now()).toLocaleDateString("es-CO"); }
+  $("gate").hidden = !!D; $("dash").hidden = !D;
+  if (!D) return;
+  var items = D.levels.map(function(x, i){ x.i = i; return x; }).sort(function(a, b){ return a.min - b.min || a.i - b.i; });
+  var by = {}; items.forEach(function(x){ by[x.k] = x; });
+  var nx = D.next;
 
-  $("hi").textContent = logged ? "Hola, " + S.email.split("@")[0] : "Tu dashboard";
-  $("sub").textContent = logged ? "Esto es lo que tienes desbloqueado según tu saldo." : "Vincula tu cuenta para ver tu saldo y tus herramientas.";
-  var n = bal >= 1000 ? 5 : bal >= 800 ? 4 : bal >= 300 ? 3 : bal >= 200 ? 2 : bal >= 50 ? 1 : 0;
-  $("st").textContent = n ? "Nivel " + n : "Sin desbloqueos"; $("st").className = "st" + (n ? " on" : "");
+  $("hi").textContent = "Hola, " + String(D.email || "").split("@")[0];
+  $("st").textContent = D.level ? "Nivel " + D.level : "Sin desbloqueos"; $("st").className = "st" + (D.level ? " on" : "");
+  $("acm").textContent = D.account || "";
+  $("when").textContent = D.balanceAt ? "Actualizado al " + new Date(D.balanceAt).toLocaleDateString("es-CO") : "";
+  $("b-app").hidden = !(by.app && by.app.unlocked); $("b-app").href = CONFIG.links.webapp;
 
-  $("cap").textContent = "Tu capital: " + money(bal);
-  $("bar").innerHTML = '<div class="fill" style="width:' + Math.min(100, bal / 10) + '%"></div>' + NODES.map(function(v){ return '<b class="' + (bal >= v ? "on" : "") + '" style="left:' + v / 10 + '%" title="' + money(v) + '"></b>'; }).join("");
+  var pct = nx ? Math.max(0, Math.min(100, nx.min > 0 ? (nx.min - nx.missing) / nx.min * 100 : 0)) : 100;
+  $("cap").textContent = D.level ? "Tu nivel: " + D.level : "Aún sin niveles desbloqueados";
+  $("capr").textContent = nx ? "Siguiente: " + LV[nx.k].t : "Todos desbloqueados";
+  $("bar").innerHTML = '<div class="fill" style="width:' + pct + '%"></div>';
+  $("capn").textContent = nx ? "Te faltan " + money(nx.missing) + " para desbloquear " + LV[nx.k].t + "." : "¡Tienes todos los niveles desbloqueados!";
 
-  var st = [["Crear tu cuenta en el broker", logged ? 1 : 0, "Paso 1"], ["Vincular y validar tu cuenta", logged ? 1 : 0, "Paso clave"], ["Crear tu PIN", logged ? 1 : 0, "6 dígitos"],
-            ["Unirte al canal de Telegram", 0, bal >= 50 ? '<a href="' + CONFIG.links.bot + '" target="_blank" rel="noopener">Abrir</a>' : "Desde $50"],
-            ["Instalar la app en tu celular", 0, bal >= 200 ? '<a href="' + CONFIG.links.webapp + '" target="_blank" rel="noopener">Abrir</a>' : "Desde $200"]];
-  var done = st.filter(function(x){ return x[1]; }).length;
-  $("cnt").textContent = done + " de 5";
+  var st = [
+    ["Cuenta validada", 1, ""], ["Términos aceptados", 1, ""],
+    ["Unirte al canal de Telegram", 0, by.tg && by.tg.unlocked ? '<a href="' + CONFIG.links.bot + '" target="_blank" rel="noopener">Abrir</a>' : "Desde " + money(by.tg ? by.tg.min : 0)],
+    ["Crear tu PIN y usar la web app", 0, by.app && by.app.unlocked ? '<a href="' + CONFIG.links.webapp + '" target="_blank" rel="noopener">Abrir</a>' : "Desde " + money(by.app ? by.app.min : 0)]
+  ];
+  $("cnt").textContent = st.filter(function(x){ return x[1]; }).length + " de " + st.length;
   $("steps").innerHTML = st.map(function(x){ return '<li class="' + (x[1] ? "d" : "") + '"><span class="ck">' + (x[1] ? "✓" : "") + "</span><span>" + x[0] + "</span><em>" + (x[1] ? "Listo" : x[2]) + "</em></li>"; }).join("");
 
-  $("lvls").innerHTML = LV.map(function(l){
-    var ok = bal >= l[0], act = l[8];
-    var foot = ok ? '<div class="lk2"><div class="r"><span>🔓 <b class="g">Desbloqueado</b></span><small>Tu saldo: ' + money(bal) + "</small></div>" + (act ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + CONFIG.links[act[1]] + '">' + act[0] + "</a>" : "") + "</div>"
-      : '<div class="lk2"><div class="r"><span>🔒 Se desbloquea con <b>' + money(l[0]) + "</b></span><small>Te faltan " + money(l[0] - bal) + '</small></div><div class="mini"><i style="width:' + Math.min(100, bal / l[0] * 100) + '%"></i></div></div>';
-    return '<article class="lc' + (ok ? " on" : "") + '"><span class="ic">' + l[1] + '</span><span class="tg">' + l[2] + "</span><h3>" + l[3] + "</h3><p>" + l[4] + "</p><ul>" + l[5].map(function(x){ return "<li>" + x + "</li>"; }).join("") + '</ul><div class="mod">🎓 ' + l[6] + '</div><div class="chips">' + l[7].map(function(x){ return "<span>" + x + "</span>"; }).join("") + "</div>" + foot + "</article>";
+  $("lvls").innerHTML = items.filter(function(x){ return LV[x.k]; }).map(function(x){
+    var l = LV[x.k], act = l.act, foot;
+    if (x.unlocked) foot = '<div class="lk2"><div class="r"><span>🔓 <b class="g">Desbloqueado</b></span></div>' + (act ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + CONFIG.links[act[1]] + '">' + act[0] + "</a>" : "") + "</div>";
+    else {
+      var isNext = nx && nx.k === x.k;
+      foot = '<div class="lk2"><div class="r"><span>🔒 Se desbloquea con <b>' + money(x.min) + "</b></span>" + (isNext ? "<small>Te faltan " + money(nx.missing) + "</small>" : "") + "</div>" + (isNext ? '<div class="mini"><i style="width:' + pct + '%"></i></div>' : "") + "</div>";
+    }
+    return '<article class="lc' + (x.unlocked ? " on" : "") + '"><span class="ic">' + l.ic + '</span><span class="tg">' + l.tag + "</span><h3>" + l.t + "</h3><p>" + l.d + "</p><ul>" + l.b.map(function(b){ return "<li>" + b + "</li>"; }).join("") + '</ul><div class="mod">🎓 ' + l.m + '</div><div class="chips">' + l.c.map(function(c){ return "<span>" + c + "</span>"; }).join("") + "</div>" + foot + "</article>";
   }).join("");
 }
-render();
+
+/* Al abrir: si hay sesión guardada, se consulta al servidor */
+async function boot(){
+  render();
+  var t = getTk(); if (!t) return;
+  var r = await api("GET", "me", { q: { token: t } });
+  if (r.status === 200 && r.json && r.json.levels) { D = r.json; render(); }
+  else if (r.status === 0) toast("Sin conexión: vuelve a intentarlo en un momento.");
+  else setTk("");
+}
+boot();
 </script>
 </body>
 </html>
