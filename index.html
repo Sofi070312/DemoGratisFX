@@ -136,18 +136,29 @@ footer a{color:var(--paper)}
 @media (max-width:820px){.hero,.simple{grid-template-columns:minmax(0,1fr)}.tier{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){body{font-size:15px}.wrap{padding:0 16px}.btn{width:100%}.view{padding-top:22px}nav a{padding:7px 11px;font-size:.85rem}}
 @media (prefers-reduced-motion:reduce){.bub{transition:none}}
+/* cabecera: logo, icono de acceso y menú en una sola fila de botones */
+header .wrap{flex-wrap:wrap;gap:8px 12px;padding-top:12px;padding-bottom:10px}
+.brand{order:1}
+.ulogin{order:2;margin-left:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;min-width:40px;padding:0 9px;border:1px solid var(--g);border-radius:999px;color:var(--g2);text-decoration:none;font:700 .9rem var(--sans)}
+.ulogin svg{width:22px;height:22px;flex:none}
+.ulogin .t{display:none}
+.ulogin.on{background:var(--g);color:#03140a}
+header nav{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+header nav::-webkit-scrollbar{display:none}
+header nav a{flex:none;padding:7px 12px;font-size:.88rem;white-space:nowrap}
+@media (min-width:760px){header nav{order:2;flex:0 1 auto;margin-left:auto;overflow:visible}.ulogin{order:3;margin-left:0;padding:0 16px}.ulogin .t{display:inline}}
 </style>
 </head>
 <body>
 
 <header><div class="wrap">
   <a class="brand" href="#inicio">Gratis<span class="g">FX</span></a>
+  <a class="ulogin" data-link="dashboard" aria-label="Iniciar sesión" title="Iniciar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span class="t">Iniciar sesión</span></a>
   <nav aria-label="Secciones">
     <a href="#inicio" data-v="inicio">Inicio</a>
     <a href="#herramientas" data-v="herramientas">Herramientas</a>
     <a href="#pasos" data-v="pasos">Registro</a>
     <a href="#info" data-v="info">Info</a>
-    <a class="login" data-link="dashboard">Iniciar sesión</a>
   </nav>
 </div></header>
 
@@ -324,7 +335,7 @@ footer a{color:var(--paper)}
 var CONFIG = {
   links: {
     broker:    "https://vc.cabinet.oneroyal.com/links/go/17180",
-    dashboard: "https://gfx.astropips.com/dashboard.html",  /* DEMO: en producción, la dirección real del dashboard */
+    dashboard: "dashboard.html",  /* DEMO: en producción, la dirección real del dashboard */
     terms:     "#",
     privacy:   "#",
     instagram: "https://www.instagram.com/gratisfx.vip",
