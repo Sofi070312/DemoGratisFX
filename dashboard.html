@@ -122,6 +122,7 @@ header nav{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-widt
 header nav::-webkit-scrollbar{display:none}
 header nav a{flex:none;padding:7px 12px;font-size:.88rem;white-space:nowrap}
 @media (min-width:760px){header nav{order:2;flex:0 1 auto;margin-left:auto;overflow:visible}.ulogin{order:3;margin-left:0;padding:0 16px}.ulogin .t{display:inline}}
+.mbox .body p{margin:6px 0}.mbox .body ul,.mbox .body ol{margin:6px 0 6px 20px}.mbox .body li{margin:3px 0}.mbox .body b{color:var(--paper)}.lk{color:var(--g2);text-decoration:underline;background:none;border:0;font:inherit;cursor:pointer;padding:0}
 </style>
 </head>
 <body>
@@ -146,7 +147,7 @@ header nav a{flex:none;padding:7px 12px;font-size:.88rem;white-space:nowrap}
       <div><label for="em">Correo de tu cuenta del broker</label><input id="em" type="email" autocomplete="email" placeholder="tucorreo@ejemplo.com"></div>
       <div><label for="ac">Número de cuenta (login)</label><input id="ac" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej: 12345678"></div>
     </div>
-    <label class="chk"><input type="checkbox" id="tc"><span>He leído y acepto este deslinde y los <button type="button" class="lk" data-doc>Términos y Condiciones</button>.</span></label>
+    <label class="chk"><input type="checkbox" id="tc"><span>He leído y acepto los <button type="button" class="lk" data-doc="terminos">Términos y Condiciones</button>, la <button type="button" class="lk" data-doc="riesgos">Divulgación de Riesgos</button> y la <button type="button" class="lk" data-doc="privacidad">Política de Privacidad</button>.</span></label>
     <p class="err" id="err" role="alert"></p>
     <button type="button" class="btn primary" id="go">Entrar</button>
     <p class="sub" style="margin-top:14px;font-size:.85rem">¿Todavía no tienes cuenta? <a data-link="landing" data-hash="#pasos" class="g">Mira los pasos para abrirla</a>.</p>
@@ -186,30 +187,21 @@ header nav a{flex:none;padding:7px 12px;font-size:.88rem;white-space:nowrap}
       <div class="lvls" id="lvls"></div>
     </section>
 
-    <p class="note">Tu nivel sigue el saldo actual de tu cuenta, que se actualiza cuando cargamos el listado del broker. Si baja de lo que pide un nivel, esa herramienta se bloquea; si baja del saldo del canal de Telegram, sales del canal, siempre con aviso y plazo previos.</p>
+    <p class="note"><button type="button" class="lk" data-doc="terminos">Términos y Condiciones</button> · <button type="button" class="lk" data-doc="riesgos">Divulgación de Riesgos</button> · <button type="button" class="lk" data-doc="privacidad">Política de Privacidad</button></p>
+    <p class="note" style="margin-top:8px">Tu nivel sigue el saldo actual de tu cuenta, que se actualiza cuando cargamos el listado del broker. Si baja de lo que pide un nivel, esa herramienta se bloquea; si baja del saldo del canal de Telegram, sales del canal, siempre con aviso y plazo previos.</p>
   </div>
 </main>
 
 <div class="modal" id="doc" hidden role="dialog" aria-modal="true" aria-labelledby="dt">
   <div class="mbox">
-    <header><h2 id="dt">Términos y Condiciones</h2></header>
-    <div class="body">
-      <h3>1. Qué es GratisFX</h3><p>Un servicio informativo de señales y educación sobre mercados. No es asesoría financiera: tú decides si operas y bajo tu responsabilidad.</p>
-      <h3>2. No somos el broker</h3><p>GratisFX no recibe, custodia ni administra tu dinero. Tu saldo está en tu cuenta con el broker.</p>
-      <h3>3. Responsabilidad</h3><p>No respondemos por la operativa del broker, los retiros, su solvencia ni por lo que ocurra en tu cuenta con él.</p>
-      <h3>4. Riesgo</h3><p>Operar con CFDs, forex, oro y crypto conlleva un alto nivel de riesgo. Puedes perder parte o todo tu capital. Los resultados pasados no garantizan resultados futuros.</p>
-      <h3>5. Validación de tu cuenta</h3><p>Autorizas que verifiquemos con el broker tu número de cuenta y tu balance. Usamos tu correo y tu número de cuenta para identificarte. El tratamiento de tus datos se explica en la Política de Privacidad.</p>
-      <h3>6. Niveles y saldo</h3><p>Tus herramientas dependen del saldo actual de tu cuenta, no del máximo alcanzado. Cada nivel indica el saldo con el que se desbloquea. Si tu saldo baja de lo que pide un nivel, esa herramienta se bloquea; si baja del saldo del canal de Telegram, sales del canal, con aviso y plazo previos.</p>
-      <h3>7. Tu PIN</h3><p>El PIN que creas en la web app es personal e intransferible. GratisFX nunca te lo pedirá por mensaje.</p>
-      <h3>8. Relación con el broker</h3><p>[Completar: indicar si GratisFX recibe una compensación del broker por las cuentas abiertas con nuestro enlace.]</p>
-      <h3>9. Cambios</h3><p>Podemos actualizar estos términos. Si cambian, te pediremos aceptarlos de nuevo.</p>
-      <p style="margin-top:14px;font-size:.8rem">Texto de ejemplo: aquí va tu documento definitivo, revisado por un abogado.</p>
-    </div>
+    <header><h2 id="dt"></h2></header>
+    <div class="body" id="dbody"></div>
     <div class="foot"><button type="button" class="btn primary" id="doc-x">Cerrar</button></div>
   </div>
 </div>
 <div id="toast" hidden role="status"></div>
 
+<script src="legal.js"></script>
 <script>
 /* ===== CONFIGURACIÓN ===== */
 var CONFIG = {
@@ -281,7 +273,12 @@ $("b-out").addEventListener("click", async function(){
 
 /* Documento completo */
 var docEl = $("doc");
-document.querySelectorAll("[data-doc]").forEach(function(b){ b.addEventListener("click", function(){ docEl.hidden = false; $("doc-x").focus(); }); });
+function openDoc(k){
+  var d = window.GFX_LEGAL && GFX_LEGAL.docs[k];
+  if (!d) { toast("No se pudo cargar el documento."); return; }
+  $("dt").textContent = d.titulo; $("dbody").innerHTML = d.html; $("dbody").scrollTop = 0; docEl.hidden = false; $("doc-x").focus();
+}
+document.querySelectorAll("[data-doc]").forEach(function(b){ b.addEventListener("click", function(){ openDoc(b.getAttribute("data-doc")); }); });
 function closeDoc(){ docEl.hidden = true; }
 $("doc-x").addEventListener("click", closeDoc);
 docEl.addEventListener("click", function(e){ if (e.target === docEl) closeDoc(); });
