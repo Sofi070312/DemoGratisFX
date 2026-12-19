@@ -257,6 +257,7 @@ $("go").addEventListener("click", async function(){
   var em = $("em").value.trim().toLowerCase(), ac = $("ac").value.replace(/\D/g, ""), er = $("err"), btn = $("go");
   if (!EMAIL.test(em)) { er.textContent = "Escribe el correo de tu cuenta del broker."; return; }
   if (ac.length < 5) { er.textContent = "Escribe tu número de cuenta (5 dígitos o más)."; return; }
+  if (!$("tc").checked) { er.textContent = "Marca la casilla para aceptar los documentos y poder continuar."; $("tc").focus(); return; }
   er.textContent = ""; btn.disabled = true; btn.textContent = "Validando…";
   var r = await api("POST", "login", { body: { email: em, account: ac, accept: $("tc").checked } });
   btn.disabled = false; btn.textContent = "Entrar";
