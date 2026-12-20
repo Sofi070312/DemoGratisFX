@@ -252,6 +252,7 @@ header nav a{flex:none;padding:7px 12px;font-size:.88rem;white-space:nowrap}
       <h3>Crea tu cuenta</h3>
       <p>Regístrate en el broker con nuestro enlace. Si ya tienes una cuenta, pasa directo al paso 2.</p>
       <div class="btns"><a class="btn primary" id="b1" data-link="broker" target="_blank" rel="noopener">Crear mi cuenta</a></div>
+      <p class="hint" id="refnote" hidden></p>
     </div>
     <div class="step" id="s2"><span class="n">2</span>
       <h3>Fondea tu cuenta</h3>
@@ -351,6 +352,30 @@ var AV = "img/valentina.jpg";
 /* ===================================== */
 
 document.querySelectorAll("[data-link]").forEach(function(a){ a.href = CONFIG.links[a.getAttribute("data-link")] || "#"; });
+
+/* Referidos de sub-IB: gratisfx.com/?ref=codigo -> «Crear mi cuenta» lleva al enlace de OneRoyal de ese sub-IB.
+   Se recuerda 30 días y manda el primer código que la persona usó. El navegador solo envía el código: el enlace lo entrega el servidor. */
+var REFP = null;
+(function(){
+  var K = "gfx_ref", DAYS = 30, RX = /^[a-z0-9_-]{2,30}$/, REF_API = "https://www.moneymentors.pro/_functions/gfxdash";
+  var saved = null; try { saved = JSON.parse(localStorage.getItem(K) || "null"); } catch(e) {}
+  if (saved && (!saved.c || !saved.t || Date.now() - saved.t > DAYS * 864e5)) saved = null;   // venció o está dañado
+  var q = ""; try { q = String(new URLSearchParams(location.search).get("ref") || "").toLowerCase(); } catch(e) {}
+  var code = saved ? saved.c : (RX.test(q) ? q : "");
+  if (!RX.test(code)) return;
+  function okHost(u, h){ try { var x = new URL(u); return x.protocol === "https:" && (x.hostname === h || x.hostname.slice(-(h.length + 1)) === "." + h); } catch(e) { return false; } }
+  REFP = fetch(REF_API + "/ref?code=" + encodeURIComponent(code)).then(function(r){
+    if (r.status === 404) { try { localStorage.removeItem(K); } catch(e) {} return null; }   // código inexistente o inactivo: se usa el enlace principal
+    return r.ok ? r.json() : null;
+  }).then(function(j){
+    if (!j || !okHost(j.broker, "oneroyal.com")) return;
+    if (!saved) { try { localStorage.setItem(K, JSON.stringify({ c: code, t: Date.now() })); } catch(e) {} }
+    CONFIG.links.broker = j.broker;
+    if (j.bot && okHost(j.bot, "t.me")) CONFIG.links.bot = j.bot;
+    document.querySelectorAll("[data-link]").forEach(function(a){ a.href = CONFIG.links[a.getAttribute("data-link")] || "#"; });
+    var n = document.getElementById("refnote"); if (n && j.name) { n.textContent = "Te recomienda: " + j.name; n.hidden = false; }
+  }).catch(function(){});
+})();
 if (AV) document.querySelectorAll("[data-av]").forEach(function(e){ e.style.backgroundImage = "url(" + AV + ")"; });
 
 /* Vistas por dirección: #inicio, #pasos, #herramientas, #info */
@@ -379,7 +404,10 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
 
 /* Paso 3 se activa al marcar el paso 2 */
 var ok = document.getElementById("ok"), go = document.getElementById("go"), hint = document.getElementById("hint");
-document.getElementById("b1").addEventListener("click", function(){ document.getElementById("s1").classList.add("done"); });
+document.getElementById("b1").addEventListener("click", function(e){
+  document.getElementById("s1").classList.add("done");
+  if (REFP) { var b1 = this; e.preventDefault(); Promise.race([REFP, new Promise(function(r){ setTimeout(r, 2500); })]).then(function(){ window.open(b1.href, "_blank", "noopener"); }); REFP = null; }  // si el enlace del sub-IB aún se está cargando, espera un momento
+});
 ok.addEventListener("change", function(){
   go.setAttribute("aria-disabled", ok.checked ? "false" : "true");
   document.getElementById("s2").classList.toggle("done", ok.checked);
