@@ -170,6 +170,13 @@ header nav a{flex:none;padding:7px 12px;font-size:.88rem;white-space:nowrap}
       <p class="sub" id="pinnote" style="margin-top:10px;font-size:.85rem">Tu PIN se crea la primera vez que entras a la web app.</p>
     </section>
 
+    <section class="card" id="share" hidden>
+      <h2>Tu enlace para compartir</h2>
+      <p class="sub">Quien cree su cuenta desde este enlace la abre con tu enlace de referido de OneRoyal. Solo cuentan las cuentas nuevas abiertas con él.</p>
+      <input id="sharelink" type="text" readonly aria-label="Enlace para compartir" style="margin-top:12px">
+      <div class="btns"><button type="button" class="btn ghost" id="b-copy">Copiar enlace</button><button type="button" class="btn ghost" id="b-share" hidden>Compartir</button></div>
+    </section>
+
     <section class="card">
       <div class="cap"><b id="cap"></b><span class="sub" id="capr" style="margin:0"></span></div>
       <div class="bar" id="bar" role="img" aria-label="Progreso hacia el siguiente nivel"></div>
@@ -252,6 +259,9 @@ function errMsg(r){
   return "Ocurrió un error. Inténtalo de nuevo en unos minutos.";
 }
 
+/* Código del sub-IB con el que llegó la persona (lo guarda la página principal, que comparte este mismo sitio) */
+function getRef(){ try { var s = JSON.parse(localStorage.getItem("gfx_ref") || "null"); if (s && s.c && s.t && Date.now() - s.t <= 30 * 864e5) return s.c; } catch(e) {} return ""; }
+
 /* Entrar */
 $("go").addEventListener("click", async function(){
   var em = $("em").value.trim().toLowerCase(), ac = $("ac").value.replace(/\D/g, ""), er = $("err"), btn = $("go");
@@ -259,12 +269,19 @@ $("go").addEventListener("click", async function(){
   if (ac.length < 5) { er.textContent = "Escribe tu número de cuenta (5 dígitos o más)."; return; }
   if (!$("tc").checked) { er.textContent = "Marca la casilla para aceptar los documentos y poder continuar."; $("tc").focus(); return; }
   er.textContent = ""; btn.disabled = true; btn.textContent = "Validando…";
-  var r = await api("POST", "login", { body: { email: em, account: ac, accept: $("tc").checked } });
+  var r = await api("POST", "login", { body: { email: em, account: ac, accept: $("tc").checked, ref: getRef() } });
   btn.disabled = false; btn.textContent = "Entrar";
   if (r.status === 200 && r.json && r.json.token) { setTk(r.json.token); D = r.json; render(); toast("Listo, ya estás dentro"); return; }
   if (r.status === 409 && r.json && r.json.error === "terminos") { er.textContent = "Marca la casilla para aceptar los términos y vuelve a pulsar Entrar."; $("tc").focus(); return; }
   er.textContent = errMsg(r);
 });
+
+/* Enlace para compartir (solo para sub-IB) */
+$("b-copy").addEventListener("click", async function(){
+  var v = $("sharelink").value;
+  try { await navigator.clipboard.writeText(v); toast("Enlace copiado"); } catch(e) { $("sharelink").select(); try { document.execCommand("copy"); toast("Enlace copiado"); } catch(x) {} }
+});
+$("b-share").addEventListener("click", function(){ if (navigator.share) navigator.share({ title: "GratisFX", text: "Señales gratis de oro, divisas, bolsa y crypto", url: $("sharelink").value }).catch(function(){}); });
 
 /* Salir */
 $("b-out").addEventListener("click", async function(){
@@ -298,6 +315,8 @@ function render(){
   $("acm").textContent = D.account || "";
   $("when").textContent = D.balanceAt ? "Actualizado al " + new Date(D.balanceAt).toLocaleDateString("es-CO") : "";
   $("b-app").hidden = !(by.app && by.app.unlocked); $("b-app").href = CONFIG.links.webapp;
+  $("share").hidden = !D.share;
+  if (D.share) { var base = new URL("./", location.href); $("sharelink").value = base.origin + base.pathname + "?ref=" + D.share.code; $("b-share").hidden = !navigator.share; }
 
   var pct = nx ? Math.max(0, Math.min(100, nx.min > 0 ? (nx.min - nx.missing) / nx.min * 100 : 0)) : 100;
   $("cap").textContent = D.level ? "Tu nivel: " + D.level : "Aún sin niveles desbloqueados";
