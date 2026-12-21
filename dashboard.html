@@ -127,6 +127,7 @@ header nav a{flex:none;padding:7px 12px;font-size:.88rem;white-space:nowrap}
 .icb{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:13px;background:rgba(59,226,122,.1);border:1px solid var(--line);color:var(--g2)}
 .ici{width:1.1em;height:1.1em;vertical-align:-.2em}
 .ok{color:var(--g)}
+.tvs{font-size:.88rem;color:var(--mute);margin-top:10px}.tvs b{color:var(--paper)}.tvs.ok{color:var(--g2)}.tvs.warn{color:#f3c85b}.lk2 .btn{margin-top:8px}
 </style>
 </head>
 <body>
@@ -233,6 +234,19 @@ header nav a{flex:none;padding:7px 12px;font-size:.88rem;white-space:nowrap}
     <div class="foot"><button type="button" class="btn primary" id="doc-x">Cerrar</button></div>
   </div>
 </div>
+<div class="modal" id="tvm" hidden role="dialog" aria-modal="true" aria-labelledby="tvt">
+  <div class="mbox">
+    <header><h2 id="tvt">Acceso en TradingView</h2></header>
+    <div class="body">
+      <p>Escribe tu <b>nombre de usuario de TradingView</b> (el que aparece en tu perfil, sin @; no es tu correo). Activaremos el scanner de <b id="tvsc"></b> para ese usuario.</p>
+      <label for="tvu" style="margin-top:12px">Usuario de TradingView</label><input id="tvu" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label for="tvu2" style="margin-top:12px">Repite el usuario</label><input id="tvu2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <label class="chk"><input type="checkbox" id="tvok"><span>Confirmo que es mi propio usuario y que el acceso es personal e intransferible.</span></label>
+      <p class="err" id="tverr" role="alert"></p>
+    </div>
+    <div class="foot"><div class="btns" style="margin:0"><button type="button" class="btn primary" id="tvgo">Solicitar acceso</button><button type="button" class="btn ghost" id="tvx" style="margin-top:14px">Cancelar</button></div></div>
+  </div>
+</div>
 <div id="toast" hidden role="status"></div>
 
 <script src="legal.js"></script>
@@ -240,7 +254,9 @@ header nav a{flex:none;padding:7px 12px;font-size:.88rem;white-space:nowrap}
 /* ===== CONFIGURACIÓN ===== */
 var CONFIG = {
   api: "https://www.moneymentors.pro/_functions/gfxdash",   /* servidor en Wix (rutas /gfxdash) */
-  links: { landing: "./", bot: "https://t.me/gratisfxbot?start=web", webapp: "https://app.gratisfx.com" }
+  links: { landing: "./", bot: "https://t.me/gratisfxbot?start=web", webapp: "https://app.gratisfx.com" },
+  /* Enlace de cada scanner en TradingView (la página del script). Si lo dejas vacío, no aparece el botón «Abrir en TradingView». */
+  tv: { gold: "", fx: "", crypto: "", idx: "" }
 };
 /* Contenido de cada nivel. El saldo que lo desbloquea NO está aquí: viene del servidor (se edita en el admin). */
 var LV = {
@@ -256,6 +272,20 @@ var LV = {
 /* ========================= */
 
 function $(i){ return document.getElementById(i); }
+function esc(t){ var d = document.createElement("div"); d.textContent = t == null ? "" : t; return d.innerHTML; }
+function when(ms){ return new Date(ms).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+var SC = { gold: 1, fx: 1, crypto: 1, idx: 1 };
+/* Acceso a un scanner de TradingView según el estado que entrega el servidor */
+function tvBlock(k){
+  var t = D.tv && D.tv[k], s = t && t.status, u = t ? " <b>" + esc(t.user) + "</b>" : "";
+  var open = CONFIG.tv[k] ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + CONFIG.tv[k] + '">Abrir en TradingView</a>' : "";
+  if (!t || s === "revoked" || s === "rejected")
+    return (s === "rejected" ? '<p class="tvs warn">No pudimos activar ese usuario. Revisa que esté bien escrito y solicítalo de nuevo.</p>' : s === "revoked" ? '<p class="tvs warn">Tu acceso se retiró porque el saldo bajó. Puedes solicitarlo de nuevo.</p>' : "") + '<button type="button" class="btn ghost" data-tv="' + k + '">' + (s ? "Solicitar de nuevo" : "Obtener acceso en TradingView") + "</button>";
+  if (s === "pending") return '<p class="tvs">Solicitud enviada · usuario' + u + ". La activamos pronto y aquí verás «Acceso activo».</p>";
+  if (s === "warn") return '<p class="tvs warn">Tu saldo bajó de lo que pide este nivel. Tienes hasta el ' + when(t.until) + " para recuperarlo; si no, se retirará el acceso.</p>" + open;
+  if (s === "revoke") return '<p class="tvs warn">Estamos retirando tu acceso porque el saldo sigue por debajo de este nivel.</p>';
+  return '<p class="tvs ok">Acceso activo · usuario' + u + "</p>" + open;
+}
 function money(n){ return "$" + Number(n).toLocaleString("es-CO"); }
 document.querySelectorAll("[data-link]").forEach(function(a){ a.href = CONFIG.links[a.getAttribute("data-link")] + (a.getAttribute("data-hash") || ""); });
 function toast(m){ var t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ t.hidden = true; }, 3200); }
@@ -309,6 +339,28 @@ $("b-copy").addEventListener("click", async function(){
   try { await navigator.clipboard.writeText(v); toast("Enlace copiado"); } catch(e) { $("sharelink").select(); try { document.execCommand("copy"); toast("Enlace copiado"); } catch(x) {} }
 });
 $("b-share").addEventListener("click", function(){ if (navigator.share) navigator.share({ title: "GratisFX", text: "Señales gratis de oro, divisas, bolsa y crypto", url: $("sharelink").value }).catch(function(){}); });
+
+/* Solicitud de acceso a un scanner */
+var tvKey = "";
+function openTv(k){ tvKey = k; $("tvsc").textContent = LV[k].t; $("tvu").value = ""; $("tvu2").value = ""; $("tvok").checked = false; $("tverr").textContent = ""; $("tvm").hidden = false; $("tvu").focus(); }
+function closeTv(){ $("tvm").hidden = true; }
+$("lvls").addEventListener("click", function(e){ var b = e.target.closest("[data-tv]"); if (b) openTv(b.getAttribute("data-tv")); });
+$("tvx").addEventListener("click", closeTv);
+$("tvm").addEventListener("click", function(e){ if (e.target === $("tvm")) closeTv(); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeTv(); });
+$("tvgo").addEventListener("click", async function(){
+  var u = $("tvu").value.trim().replace(/^@/, ""), er = $("tverr"), btn = $("tvgo");
+  if (!/^[A-Za-z0-9_]{2,30}$/.test(u)) { er.textContent = "Escribe tu usuario de TradingView: solo letras, números y guion bajo (no es tu correo)."; return; }
+  if (u.toLowerCase() !== $("tvu2").value.trim().replace(/^@/, "").toLowerCase()) { er.textContent = "Los dos usuarios no coinciden."; return; }
+  if (!$("tvok").checked) { er.textContent = "Marca la casilla para confirmar."; return; }
+  er.textContent = ""; btn.disabled = true; btn.textContent = "Enviando…";
+  var r = await api("POST", "tv_request", { body: { token: getTk(), scanner: tvKey, user: u } });
+  btn.disabled = false; btn.textContent = "Solicitar acceso";
+  if (r.status === 200 && r.json && r.json.tv) { D.tv = r.json.tv; closeTv(); render(); toast("Solicitud enviada. Te avisaremos aquí cuando esté activa."); return; }
+  var e = r.json && r.json.error;
+  if (r.status === 401) { setTk(""); D = null; closeTv(); render(); return; }
+  er.textContent = r.status === 0 ? "No se pudo conectar. Inténtalo de nuevo." : e === "nivel_no_alcanzado" ? "Tu saldo todavía no alcanza el nivel de este scanner." : e === "usuario_distinto" ? "Ya tienes una solicitud con otro usuario. Si necesitas cambiarlo, escríbenos." : e === "demasiadas" ? "Demasiados intentos. Prueba de nuevo en un rato." : e === "usuario_invalido" ? "Ese usuario no es válido." : "Ocurrió un error. Inténtalo de nuevo en unos minutos.";
+});
 
 /* Salir */
 $("b-out").addEventListener("click", async function(){
@@ -364,7 +416,7 @@ function render(){
 
   $("lvls").innerHTML = items.filter(function(x){ return LV[x.k]; }).map(function(x){
     var l = LV[x.k], act = l.act, foot;
-    if (x.unlocked) foot = '<div class="lk2"><div class="r"><span><svg class="ic ici ok" aria-hidden="true"><use href="#i-unlock"/></svg> <b class="g">Desbloqueado</b></span></div>' + (act ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + CONFIG.links[act[1]] + '">' + act[0] + "</a>" : "") + "</div>";
+    if (x.unlocked) foot = '<div class="lk2"><div class="r"><span><svg class="ic ici ok" aria-hidden="true"><use href="#i-unlock"/></svg> <b class="g">Desbloqueado</b></span></div>' + (act ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + CONFIG.links[act[1]] + '">' + act[0] + "</a>" : "") + (SC[x.k] ? tvBlock(x.k) : "") + "</div>";
     else {
       var isNext = nx && nx.k === x.k;
       foot = '<div class="lk2"><div class="r"><span><svg class="ic ici" aria-hidden="true"><use href="#i-lock"/></svg> Se desbloquea con <b>' + money(x.min) + "</b></span>" + (isNext ? "<small>Te faltan " + money(nx.missing) + "</small>" : "") + "</div>" + (isNext ? '<div class="mini"><i style="width:' + pct + '%"></i></div>' : "") + "</div>";
