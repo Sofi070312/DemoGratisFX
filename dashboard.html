@@ -127,6 +127,7 @@ header nav a{flex:none;padding:7px 12px;font-size:.88rem;white-space:nowrap}
 .icb{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:13px;background:rgba(59,226,122,.1);border:1px solid var(--line);color:var(--g2)}
 .ici{width:1.1em;height:1.1em;vertical-align:-.2em}
 .ok{color:var(--g)}
+.alert{border-color:#f3c85b}
 .tvs{font-size:.88rem;color:var(--mute);margin-top:10px}.tvs b{color:var(--paper)}.tvs.ok{color:var(--g2)}.tvs.warn{color:#f3c85b}.lk2 .btn{margin-top:8px}
 </style>
 </head>
@@ -187,6 +188,11 @@ header nav a{flex:none;padding:7px 12px;font-size:.88rem;white-space:nowrap}
       <div><h1 id="hi"></h1><p class="sub" id="sub">Esto es lo que tienes desbloqueado según el saldo de tu cuenta.</p></div>
       <span class="st" id="st"></span>
     </div>
+
+    <section class="card alert" id="tvalert" hidden>
+      <h2>Atención con tus scanners</h2>
+      <p class="sub" id="tvalerttxt" style="color:var(--paper)"></p>
+    </section>
 
     <section class="card" aria-live="polite">
       <h2>Cuenta vinculada <svg class="ic ici ok" aria-hidden="true"><use href="#i-check"/></svg></h2>
@@ -276,12 +282,19 @@ function esc(t){ var d = document.createElement("div"); d.textContent = t == nul
 function when(ms){ return new Date(ms).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
 var SC = { gold: 1, fx: 1, crypto: 1, idx: 1 };
 /* Acceso a un scanner de TradingView según el estado que entrega el servidor */
-function tvBlock(k){
+function tvBlock(k, locked){
   var t = D.tv && D.tv[k], s = t && t.status, u = t ? " <b>" + esc(t.user) + "</b>" : "";
   var open = CONFIG.tv[k] ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + CONFIG.tv[k] + '">Abrir en TradingView</a>' : "";
-  if (!t || s === "revoked" || s === "rejected")
-    return (s === "rejected" ? '<p class="tvs warn">No pudimos activar ese usuario. Revisa que esté bien escrito y solicítalo de nuevo.</p>' : s === "revoked" ? '<p class="tvs warn">Tu acceso se retiró porque el saldo bajó. Puedes solicitarlo de nuevo.</p>' : "") + '<button type="button" class="btn ghost" data-tv="' + k + '">' + (s ? "Solicitar de nuevo" : "Obtener acceso en TradingView") + "</button>";
-  if (s === "pending") return '<p class="tvs">Solicitud enviada · usuario' + u + ". La activamos pronto y aquí verás «Acceso activo».</p>";
+  if (!t || s === "revoked" || s === "rejected") {
+    if (!t) return locked ? "" : '<button type="button" class="btn ghost" data-tv="' + k + '">Obtener acceso en TradingView</button>';
+    var msg = s === "rejected"
+      ? (t.why === "saldo" ? '<p class="tvs warn">Tu solicitud se canceló porque tu saldo no alcanzó este nivel. ' + (locked ? "Cuando lo recuperes podrás solicitarla de nuevo." : "Puedes solicitarla de nuevo.") + "</p>" : '<p class="tvs warn">No pudimos activar ese usuario. Revisa que esté bien escrito y solicítalo de nuevo.</p>')
+      : '<p class="tvs warn">Tu acceso se retiró porque el saldo bajó. ' + (locked ? "Cuando lo recuperes podrás solicitarlo de nuevo." : "Puedes solicitarlo de nuevo.") + "</p>";
+    return msg + (locked ? "" : '<button type="button" class="btn ghost" data-tv="' + k + '">Solicitar de nuevo</button>');
+  }
+  if (s === "pending") return t.low
+    ? '<p class="tvs warn">Tu solicitud está en espera, pero tu saldo ya no alcanza este nivel. Tienes hasta el ' + when(t.until) + " para recuperarlo o la solicitud se cancelará.</p>"
+    : '<p class="tvs">Solicitud enviada · usuario' + u + ". La activamos pronto y aquí verás «Acceso activo».</p>";
   if (s === "warn") return '<p class="tvs warn">Tu saldo bajó de lo que pide este nivel. Tienes hasta el ' + when(t.until) + " para recuperarlo; si no, se retirará el acceso.</p>" + open;
   if (s === "revoke") return '<p class="tvs warn">Estamos retirando tu acceso porque el saldo sigue por debajo de este nivel.</p>';
   return '<p class="tvs ok">Acceso activo · usuario' + u + "</p>" + open;
@@ -394,6 +407,9 @@ function render(){
   $("acm").textContent = D.account || "";
   $("when").textContent = D.balanceAt ? "Actualizado al " + new Date(D.balanceAt).toLocaleDateString("es-CO") : "";
   $("b-app").hidden = !(by.app && by.app.unlocked); $("b-app").href = CONFIG.links.webapp;
+  var al = [];
+  Object.keys(SC).forEach(function(k){ var t = D.tv && D.tv[k]; if (t && t.until && (t.status === "warn" || (t.status === "pending" && t.low))) al.push("<b>" + LV[k].t + "</b>: " + (t.status === "warn" ? "tu saldo bajó; recupéralo antes del " + when(t.until) + " para no perder el acceso." : "tu saldo ya no alcanza; recupéralo antes del " + when(t.until) + " o la solicitud se cancelará.")); });
+  $("tvalert").hidden = !al.length; if (al.length) $("tvalerttxt").innerHTML = al.join("<br>");
   $("share").hidden = !D.share;
   if (D.share) { var base = new URL("./", location.href); $("sharelink").value = base.origin + base.pathname + "?ref=" + D.share.code; $("b-share").hidden = !navigator.share; }
 
@@ -416,10 +432,10 @@ function render(){
 
   $("lvls").innerHTML = items.filter(function(x){ return LV[x.k]; }).map(function(x){
     var l = LV[x.k], act = l.act, foot;
-    if (x.unlocked) foot = '<div class="lk2"><div class="r"><span><svg class="ic ici ok" aria-hidden="true"><use href="#i-unlock"/></svg> <b class="g">Desbloqueado</b></span></div>' + (act ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + CONFIG.links[act[1]] + '">' + act[0] + "</a>" : "") + (SC[x.k] ? tvBlock(x.k) : "") + "</div>";
+    if (x.unlocked) foot = '<div class="lk2"><div class="r"><span><svg class="ic ici ok" aria-hidden="true"><use href="#i-unlock"/></svg> <b class="g">Desbloqueado</b></span></div>' + (act ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + CONFIG.links[act[1]] + '">' + act[0] + "</a>" : "") + (SC[x.k] ? tvBlock(x.k, false) : "") + "</div>";
     else {
       var isNext = nx && nx.k === x.k;
-      foot = '<div class="lk2"><div class="r"><span><svg class="ic ici" aria-hidden="true"><use href="#i-lock"/></svg> Se desbloquea con <b>' + money(x.min) + "</b></span>" + (isNext ? "<small>Te faltan " + money(nx.missing) + "</small>" : "") + "</div>" + (isNext ? '<div class="mini"><i style="width:' + pct + '%"></i></div>' : "") + "</div>";
+      foot = '<div class="lk2"><div class="r"><span><svg class="ic ici" aria-hidden="true"><use href="#i-lock"/></svg> Se desbloquea con <b>' + money(x.min) + "</b></span>" + (isNext ? "<small>Te faltan " + money(nx.missing) + "</small>" : "") + "</div>" + (isNext ? '<div class="mini"><i style="width:' + pct + '%"></i></div>' : "") + (SC[x.k] ? tvBlock(x.k, true) : "") + "</div>";
     }
     return '<article class="lc' + (x.unlocked ? " on" : "") + '"><span class="icb"><svg class="ic" aria-hidden="true"><use href="#i-' + l.ic + '"/></svg></span><span class="tg">' + l.tag + "</span><h3>" + l.t + "</h3><p>" + l.d + "</p><ul>" + l.b.map(function(b){ return "<li>" + b + "</li>"; }).join("") + '</ul><div class="mod"><svg class="ic ici" aria-hidden="true"><use href="#i-cap"/></svg> ' + l.m + '</div><div class="chips">' + l.c.map(function(c){ return "<span>" + c + "</span>"; }).join("") + "</div>" + foot + "</article>";
   }).join("");
